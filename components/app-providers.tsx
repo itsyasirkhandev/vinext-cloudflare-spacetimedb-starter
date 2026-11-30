@@ -19,6 +19,7 @@ function SpacetimeConnection({ children }: { children: ReactNode }) {
   const idToken = auth.isAuthenticated ? auth.user?.id_token : undefined;
   const subject = auth.isAuthenticated ? auth.user?.profile.sub : undefined;
   const authRef = useRef(auth);
+  const connectionRef = useRef<{ subject: string; connection: DbConnection } | null>(null);
   useEffect(() => {
     authRef.current = auth;
   }, [auth]);
@@ -31,10 +32,21 @@ function SpacetimeConnection({ children }: { children: ReactNode }) {
             .withDatabaseName(publicConfig.spacetimedbDatabase)
             .withToken(idToken)
             .withTokenProvider(() =>
-              tokenForReconnect(subject, authRef.current.user, () =>
-                authRef.current.signinSilent(),
+              tokenForReconnect(
+                subject,
+                authRef.current.user,
+                connectionRef.current?.subject === subject
+                  ? connectionRef.current.connection.token
+                  : undefined,
+                () => authRef.current.signinSilent(),
               ),
             )
+            .onConnect((connection) => {
+              connectionRef.current = { subject, connection };
+            })
+            .onAutomaticReconnect((connection) => {
+              connectionRef.current = { subject, connection };
+            })
             .onConnectError((_ctx: ErrorContext, error: Error) => {
               console.error("SpacetimeDB connection failed", error);
             })

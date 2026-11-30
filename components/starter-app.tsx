@@ -52,9 +52,11 @@ function SignInCard({ onSignIn }: { onSignIn: () => void }) {
 function SignedInSession({
   user,
   onSignOut,
+  renewing,
 }: {
   user: NonNullable<ReturnType<typeof useAuth>["user"]>;
   onSignOut: () => void;
+  renewing: boolean;
 }) {
   return (
     <div className="flex flex-col gap-4">
@@ -65,11 +67,14 @@ function SignedInSession({
             {user.profile.name ?? user.profile.email}
           </span>
         </p>
-        <Button variant="outline" size="sm" onClick={onSignOut}>
+        <Button variant="outline" size="sm" onClick={onSignOut} disabled={renewing}>
           <LogOut aria-hidden="true" />
           Sign out
         </Button>
       </div>
+      {renewing ? (
+        <p className="text-sm">Sign out is available after session renewal finishes.</p>
+      ) : null}
       <Guestbook idToken={user.id_token ?? ""} />
     </div>
   );
@@ -84,7 +89,7 @@ function hasSession(auth: ReturnType<typeof useAuth>): auth is ReturnType<typeof
 function SessionGate() {
   const auth = useAuth();
 
-  if (auth.isLoading)
+  if (auth.isLoading && !(hasSession(auth) && auth.activeNavigator === "signinSilent"))
     return <StatusCard title="Loading session…">Checking SpacetimeAuth.</StatusCard>;
   if (auth.error && !hasSession(auth)) {
     return (
@@ -118,7 +123,11 @@ function SessionGate() {
           again.
         </p>
       ) : null}
-      <SignedInSession user={auth.user} onSignOut={() => void auth.signoutRedirect()} />
+      <SignedInSession
+        user={auth.user}
+        onSignOut={() => void auth.signoutRedirect()}
+        renewing={auth.activeNavigator === "signinSilent"}
+      />
     </>
   );
 }

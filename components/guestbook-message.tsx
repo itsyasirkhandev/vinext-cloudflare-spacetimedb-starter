@@ -64,11 +64,13 @@ export function MessageItem({
   author,
   mine,
   onDelete,
+  deleteDisabled = false,
 }: {
   message: Message;
   author: User | undefined;
   mine: boolean;
   onDelete: () => void;
+  deleteDisabled?: boolean;
 }) {
   return (
     <li className="flex gap-3">
@@ -79,7 +81,13 @@ export function MessageItem({
         <MessageAttachment message={message} />
       </div>
       {mine ? (
-        <Button variant="ghost" size="icon" aria-label="Delete message" onClick={onDelete}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Delete message"
+          onClick={onDelete}
+          disabled={deleteDisabled}
+        >
           <Trash2 aria-hidden="true" />
         </Button>
       ) : null}

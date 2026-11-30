@@ -207,6 +207,7 @@ export function Guestbook({ idToken }: { idToken: string }) {
               message={message}
               author={nameOf(message.sender.toHexString())}
               mine={isOwnMessage(message.sender, identity)}
+              deleteDisabled={!isActive}
               onDelete={() => void deleteOwnMessage(message.id)}
             />
           ))}

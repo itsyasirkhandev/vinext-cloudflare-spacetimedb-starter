@@ -16,9 +16,17 @@ function freshIdToken(user: User | null | undefined): boolean {
 export async function tokenForReconnect(
   expectedSubject: string,
   user: User | null | undefined,
+  connectionToken: string | undefined,
   signinSilent: () => Promise<User | null | undefined>,
 ): Promise<string> {
-  const current = freshIdToken(user) ? user : await signinSilent();
+  // Reuse only a newer same-user token, never the one the SDK is replacing.
+  const current =
+    connectionToken &&
+    user?.id_token !== connectionToken &&
+    user?.profile.sub === expectedSubject &&
+    freshIdToken(user)
+      ? user
+      : await signinSilent();
   if (!current?.id_token || !freshIdToken(current) || current.profile.sub !== expectedSubject) {
     throw new Error("Could not refresh the SpacetimeDB session for the same user");
   }
