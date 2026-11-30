@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const mocks = vi.hoisted(() => ({
   active: true,
-  loading: false,
+  ready: true,
   connectionError: null as Error | null,
 }));
 vi.mock("@/lib/module_bindings", () => ({
@@ -17,7 +17,7 @@ vi.mock("spacetimedb/react", () => ({
     identity: undefined,
     connectionError: mocks.connectionError,
   }),
-  useTable: (table: string) => [[], table === "message" && mocks.loading],
+  useTable: (table: string) => [[], table === "message" ? mocks.ready : true],
   useReducer: () => async () => {},
 }));
 
@@ -28,7 +28,7 @@ const render = () => renderToStaticMarkup(createElement(Guestbook, { idToken: "t
 describe("guestbook connection states", () => {
   beforeEach(() => {
     mocks.active = true;
-    mocks.loading = false;
+    mocks.ready = true;
     mocks.connectionError = null;
   });
   it("renders a live empty guestbook and the message form", () => {
@@ -39,7 +39,7 @@ describe("guestbook connection states", () => {
   });
   it("shows loading and disables inputs while connecting", () => {
     mocks.active = false;
-    mocks.loading = true;
+    mocks.ready = false;
     const html = render();
     expect(html).toContain("Connecting");
     expect(html).toContain("Loading messages");

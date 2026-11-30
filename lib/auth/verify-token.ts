@@ -27,12 +27,18 @@ export const verifyRequest = (request: Request) =>
     if (!token) return yield* new MissingToken();
 
     const { payload } = yield* Effect.tryPromise({
-      try: () =>
-        jwtVerify(token, jwks, {
+      try: async () => {
+        const result = await jwtVerify(token, jwks, {
           issuer: publicConfig.spacetimeAuthAuthority,
           audience: clientId,
           algorithms: ["RS256"],
-        }),
+          requiredClaims: ["exp", "sub"],
+        });
+        if (typeof result.payload.sub !== "string" || !result.payload.sub.trim()) {
+          throw new Error("Missing token subject");
+        }
+        return result;
+      },
       catch: (cause) => new InvalidToken({ cause }),
     });
     return payload satisfies JWTPayload;

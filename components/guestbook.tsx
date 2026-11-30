@@ -153,12 +153,21 @@ function isOwnMessage(sender: Identity, identity: Identity | undefined) {
 
 export function Guestbook({ idToken }: { idToken: string }) {
   const { isActive, identity, connectionError } = useSpacetimeDB();
-  const [messages, messagesLoading] = useTable(tables.message);
+  const [messages, messagesReady] = useTable(tables.message);
   const [users] = useTable(tables.user);
   const sendMessage = useReducer(reducers.sendMessage);
   const deleteMessage = useReducer(reducers.deleteMessage);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const online = users.filter((user) => user.online);
+  async function deleteOwnMessage(id: bigint) {
+    setDeleteError(null);
+    try {
+      await deleteMessage({ id });
+    } catch (cause) {
+      setDeleteError(errorMessage(cause));
+    }
+  }
+
   const sorted = [...messages].sort((a, b) => (a.sent.toDate() < b.sent.toDate() ? 1 : -1));
   const nameOf = (hex: string) => users.find((user) => user.identity.toHexString() === hex);
 
@@ -183,22 +192,26 @@ export function Guestbook({ idToken }: { idToken: string }) {
           </Badge>
         </CardTitle>
         <CardDescription>
-          {online.length} online. Messages sync through SpacetimeDB; attachments are stored in
-          Cloudflare R2.
+          This guestbook is public. Messages and attachments can be read by anyone.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <GuestbookForm idToken={idToken} isActive={isActive} sendMessage={sendMessage} />
 
+        {deleteError ? (
+          <p role="alert" className="text-sm text-destructive">
+            Could not delete message: {deleteError}
+          </p>
+        ) : null}
         <ul className="flex flex-col gap-4" aria-live="polite">
-          <MessageListStatus loading={messagesLoading} empty={sorted.length === 0} />
+          <MessageListStatus loading={!messagesReady} empty={sorted.length === 0} />
           {sorted.map((message) => (
             <MessageItem
               key={message.id.toString()}
               message={message}
               author={nameOf(message.sender.toHexString())}
               mine={isOwnMessage(message.sender, identity)}
-              onDelete={() => void deleteMessage({ id: message.id })}
+              onDelete={() => void deleteOwnMessage(message.id)}
             />
           ))}
         </ul>
