@@ -1,15 +1,25 @@
+import { decodeJwt } from "jose";
 import type { User } from "oidc-client-ts";
 
-/** The SDK only accepts a refreshed token for the same identity. */
+// Decode only for freshness, never for authorization; the server verifies signatures.
+function freshIdToken(user: User | null | undefined): boolean {
+  if (!user?.id_token) return false;
+  try {
+    const { exp } = decodeJwt(user.id_token);
+    return typeof exp === "number" && exp > Math.floor(Date.now() / 1000) + 60;
+  } catch {
+    return false;
+  }
+}
+
+/** The SDK only accepts a fresh ID token for the same identity. */
 export async function tokenForReconnect(
   expectedSubject: string,
   user: User | null | undefined,
   signinSilent: () => Promise<User | null | undefined>,
 ): Promise<string> {
-  const validForAnotherMinute =
-    user?.expires_at !== undefined && user.expires_at > Math.floor(Date.now() / 1000) + 60;
-  const current = validForAnotherMinute ? user : await signinSilent();
-  if (!current?.id_token || current.expired || current.profile.sub !== expectedSubject) {
+  const current = freshIdToken(user) ? user : await signinSilent();
+  if (!current?.id_token || !freshIdToken(current) || current.profile.sub !== expectedSubject) {
     throw new Error("Could not refresh the SpacetimeDB session for the same user");
   }
   return current.id_token;

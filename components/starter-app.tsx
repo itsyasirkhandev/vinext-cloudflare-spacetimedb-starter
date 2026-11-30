@@ -86,7 +86,7 @@ function SessionGate() {
 
   if (auth.isLoading)
     return <StatusCard title="Loading session…">Checking SpacetimeAuth.</StatusCard>;
-  if (auth.error) {
+  if (auth.error && !hasSession(auth)) {
     return (
       <Card>
         <CardHeader>
@@ -110,7 +110,17 @@ function SessionGate() {
       </StatusCard>
     );
   }
-  return <SignedInSession user={auth.user} onSignOut={() => void auth.signoutRedirect()} />;
+  return (
+    <>
+      {auth.error ? (
+        <p role="alert" className="text-sm text-destructive">
+          Session renewal failed: {auth.error.message}. If reconnecting fails, sign out and sign in
+          again.
+        </p>
+      ) : null}
+      <SignedInSession user={auth.user} onSignOut={() => void auth.signoutRedirect()} />
+    </>
+  );
 }
 
 export function StarterApp() {

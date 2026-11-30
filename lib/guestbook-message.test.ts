@@ -36,5 +36,6 @@ describe("guestbook message rendering", () => {
     expect(pdf).toContain('href="/api/uploads/example.pdf"');
     expect(pdf).toContain("document");
     expect(pdf).not.toContain('src="/api/uploads/example.pdf"');
+    expect(renderMessage(messageWith("uploads/example.pdf", ""))).toContain("Download attachment");
   });
 });

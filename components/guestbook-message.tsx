@@ -16,7 +16,7 @@ function ImageAttachment({
   return (
     <img
       src={uploadUrl(attachmentKey)}
-      alt={name ?? "Attachment"}
+      alt={name || "Attachment"}
       className="max-h-64 w-auto rounded-md border"
       loading="lazy"
     />
@@ -28,7 +28,7 @@ function MessageAttachment({ message }: { message: Message }) {
   if (message.attachmentKey.endsWith(".pdf")) {
     return (
       <a className="text-sm underline" href={uploadUrl(message.attachmentKey)}>
-        {message.attachmentName ?? "Download attachment"}
+        {message.attachmentName || "Download attachment"}
       </a>
     );
   }

@@ -21,6 +21,7 @@ A TypeScript starter for a realtime guestbook using **vinext** (the Next.js API 
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm typegen
 cp .env.example .env.local
 # In a separate terminal:
 pnpm spacetime:start
@@ -38,7 +39,7 @@ Open http://localhost:5173. The landing page works without credentials, but the 
 3. Set `NEXT_PUBLIC_SPACETIMEAUTH_CLIENT_ID` in `.env.local` to the client ID. In `spacetimedb/src/auth-config.ts`, add the same public client ID to `SPACETIMEAUTH_CLIENT_IDS`, then republish the module. The empty list rejects every connection by design. Never commit a client secret.
 4. Restart the dev server after changing public values. Sign in using the hosted SpacetimeAuth page; Google appears when configured on the provider side. SpacetimeDB verifies tokens and the module checks issuer and audience.
 
-The local SpacetimeDB server can use the same public SpacetimeAuth client, provided the redirect URI is registered. A real Google/OIDC flow requires the external setup above; no hosted service or provider is created by this repository.
+Silent session renewal uses an iframe and depends on browser and provider settings. If renewal or reconnect fails, sign out and sign in again. The local SpacetimeDB server can use the same public SpacetimeAuth client, provided the redirect URI is registered. A real Google/OIDC flow requires the external setup above; no hosted service or provider is created by this repository.
 
 ## Configuration
 
