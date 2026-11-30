@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 import type { User } from "oidc-client-ts";
 import { AuthProvider, useAuth } from "react-oidc-context";
 import { SpacetimeDBProvider } from "spacetimedb/react";
+import { tokenForReconnect } from "@/lib/auth/refresh-token";
 import { publicConfig } from "@/lib/config";
 import { DbConnection, type ErrorContext } from "@/lib/module_bindings";
 
@@ -15,25 +16,35 @@ export function onSigninCallback(user: User | void) {
 /** Opens the SpacetimeDB connection only after SpacetimeAuth returns an ID token. */
 function SpacetimeConnection({ children }: { children: ReactNode }) {
   const auth = useAuth();
-  const idToken = auth.user?.id_token;
+  const idToken = auth.isAuthenticated ? auth.user?.id_token : undefined;
+  const subject = auth.isAuthenticated ? auth.user?.profile.sub : undefined;
+  const authRef = useRef(auth);
+  useEffect(() => {
+    authRef.current = auth;
+  }, [auth]);
 
   const connectionBuilder = useMemo(
     () =>
-      idToken
+      idToken && subject
         ? DbConnection.builder()
             .withUri(publicConfig.spacetimedbUri)
             .withDatabaseName(publicConfig.spacetimedbDatabase)
             .withToken(idToken)
+            .withTokenProvider(() =>
+              tokenForReconnect(subject, authRef.current.user, () =>
+                authRef.current.signinSilent(),
+              ),
+            )
             .onConnectError((_ctx: ErrorContext, error: Error) => {
               console.error("SpacetimeDB connection failed", error);
             })
         : null,
-    [idToken],
+    [idToken, subject],
   );
 
   if (!connectionBuilder) return <>{children}</>;
   return (
-    <SpacetimeDBProvider key={idToken} connectionBuilder={connectionBuilder}>
+    <SpacetimeDBProvider key={subject} connectionBuilder={connectionBuilder}>
       {children}
     </SpacetimeDBProvider>
   );

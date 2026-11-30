@@ -41,7 +41,14 @@ describe("verifyRequest", () => {
       issuer: "https://auth.example/oidc",
       audience: "client-id",
       algorithms: ["RS256"],
+      requiredClaims: ["exp", "sub"],
     });
+  });
+  it("rejects an empty or missing subject", async () => {
+    mocks.verify.mockResolvedValue({ payload: { sub: "  " } });
+    expect(await check("Bearer token")).toBe("InvalidToken");
+    mocks.verify.mockResolvedValue({ payload: {} });
+    expect(await check("Bearer token")).toBe("InvalidToken");
   });
   it("rejects a token when verification fails", async () => {
     mocks.verify.mockRejectedValue(new Error("invalid signature"));

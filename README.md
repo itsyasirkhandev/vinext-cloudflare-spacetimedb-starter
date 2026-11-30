@@ -5,7 +5,7 @@ A TypeScript starter for a realtime guestbook using **vinext** (the Next.js API 
 ## What's included
 
 - Server-rendered landing page with canonical URL, Open Graph, Twitter, JSON-LD, robots and sitemap metadata.
-- Realtime guestbook powered by SpacetimeDB tables, subscriptions and reducers; authors can delete their messages.
+- Public realtime guestbook powered by SpacetimeDB tables, subscriptions and reducers; sign in to post, and authors can delete their messages.
 - OIDC authorization-code/PKCE sign-in via SpacetimeAuth. Enable Google as an identity provider in your SpacetimeAuth project.
 - Authenticated R2 uploads (PNG, JPEG, WebP, GIF and PDF; 5 MiB maximum) and public downloads by random key.
 - Effect schemas and typed errors; generated SpacetimeDB bindings; reducer and upload-schema tests.
@@ -86,7 +86,7 @@ The **Code health** GitHub Actions workflow runs on pushes to `main` and on pull
 
 - Uploads require a valid token, but anyone who knows an upload URL can download its contents; random keys are not authorization. Do not upload sensitive material. The example does not verify that an attachment key belongs to the message author and does not delete orphaned files. Add authorization, lifecycle cleanup, rate limits and content scanning for production.
 - Allowed file types are checked using the client-provided MIME type, not file contents. Uploaded files should be treated as untrusted. PDFs download as attachments; image responses are served inline with `nosniff`.
-- Profile names and HTTPS avatar URLs are stored in public SpacetimeDB tables; email is not stored in the module. Messages are visible to connected clients. Review your privacy needs before deployment.
+- Messages, attachment keys, profile names and HTTPS avatar URLs are stored in public SpacetimeDB tables and can be read without signing in, including through the database HTTP API. Attachment downloads are public to anyone with the URL. Email is not stored in the module. Never post sensitive information. The example presence flag is per user, not per connection, so it may be inaccurate across multiple tabs. Review your privacy needs before deployment.
 - In local Vite preview, an oversized streaming upload may surface as a proxy 500 even though the Worker logs a 413; check the behavior on your own deployment and enforce limits at the edge.
 - vinext is actively developed and SpacetimeAuth is beta. Verify compatibility, authentication and deployment behavior for your environment.
 

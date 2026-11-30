@@ -35,8 +35,8 @@ function SignInCard({ onSignIn }: { onSignIn: () => void }) {
       <CardHeader>
         <CardTitle>Sign in to join the realtime guestbook</CardTitle>
         <CardDescription>
-          SpacetimeAuth hosts the login page. Enable Google under Identity Providers in your
-          SpacetimeAuth project to offer Google sign-up.
+          This guestbook is public: messages, profiles, and attachments can be read by anyone. Sign
+          in to post. SpacetimeAuth hosts the login page.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -103,6 +103,13 @@ function SessionGate() {
     return <SignInCard onSignIn={() => void auth.signinRedirect()} />;
   }
 
+  if (!auth.user.id_token) {
+    return (
+      <StatusCard title="Sign-in incomplete">
+        No ID token was returned. Please sign in again.
+      </StatusCard>
+    );
+  }
   return <SignedInSession user={auth.user} onSignOut={() => void auth.signoutRedirect()} />;
 }
 
