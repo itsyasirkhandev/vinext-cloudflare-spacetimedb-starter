@@ -20,6 +20,11 @@ export default defineConfig({
     // SpacetimeDB module tests live in spacetimedb/ and run with `pnpm test:module`.
     include: ["lib/**/*.test.ts"],
   },
+  build: {
+    rolldownOptions: {
+      external: ["cloudflare:workers"],
+    },
+  },
   // Alchemy's `Cloudflare.Website.Vinext` injects its own Cloudflare Vite plugin
   // during `alchemy dev` and `alchemy deploy`; do not register `@cloudflare/vite-plugin`.
   plugins: lazyPlugins(() => [vinext()]),
