@@ -17,6 +17,7 @@ class Vinext extends Cloudflare.Website.Vinext<Vinext>()("Vinext", {
       "app/**",
       "components/**",
       "lib/**",
+      "worker/**",
       "next.config.ts",
       "postcss.config.mjs",
       "package.json",
