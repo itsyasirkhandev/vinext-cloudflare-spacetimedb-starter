@@ -15,7 +15,7 @@ const PublicConfig = Schema.Struct({
 
 export type PublicConfig = typeof PublicConfig.Type;
 
-export const publicConfig: PublicConfig = Schema.decodeUnknownSync(PublicConfig)({
+export const publicConfig: PublicConfig = Schema.decodeSync(PublicConfig)({
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:5173",
   spacetimedbUri: process.env.NEXT_PUBLIC_SPACETIMEDB_URI ?? "ws://localhost:3000",
   spacetimedbDatabase: process.env.NEXT_PUBLIC_SPACETIMEDB_DB_NAME ?? "vinext-starter",

@@ -26,7 +26,7 @@ const UploadKey = Schema.String.check(Schema.isPattern(UPLOAD_KEY_PATTERN));
 export const UploadResponse = Schema.Struct({
   key: UploadKey,
   url: Schema.String,
-  size: Schema.Number,
+  size: Schema.Finite,
   contentType: ContentType,
 });
 export type UploadResponse = typeof UploadResponse.Type;
