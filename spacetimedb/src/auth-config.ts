@@ -8,4 +8,4 @@
  * Your Firebase project ID is a public value (it is also shipped to the browser).
  * Never put a secret or service account key here.
  */
-export const FIREBASE_PROJECT_ID = "";
+export const FIREBASE_PROJECT_ID = "vinextspacetimestarter";
