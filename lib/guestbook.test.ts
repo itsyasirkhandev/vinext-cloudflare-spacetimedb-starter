@@ -46,11 +46,13 @@ describe("guestbook connection states", () => {
     expect(html).toContain("disabled");
     expect(html).not.toContain("No messages yet");
   });
-  it("shows the connection error instead of the form", () => {
+  it("keeps the disabled form mounted during a connection error", () => {
+    mocks.active = false;
     mocks.connectionError = new Error("connection refused");
     const html = render();
-    expect(html).toContain("Could not connect to SpacetimeDB");
+    expect(html).toContain("Connection interrupted");
     expect(html).toContain("connection refused");
-    expect(html).not.toContain('id="guestbook-text"');
+    expect(html).toContain('id="guestbook-text"');
+    expect(html).toContain("disabled");
   });
 });

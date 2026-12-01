@@ -16,7 +16,7 @@ function ImageAttachment({
   return (
     <img
       src={uploadUrl(attachmentKey)}
-      alt={name ?? "Attachment"}
+      alt={name || "Attachment"}
       className="max-h-64 w-auto rounded-md border"
       loading="lazy"
     />
@@ -28,7 +28,7 @@ function MessageAttachment({ message }: { message: Message }) {
   if (message.attachmentKey.endsWith(".pdf")) {
     return (
       <a className="text-sm underline" href={uploadUrl(message.attachmentKey)}>
-        {message.attachmentName ?? "Download attachment"}
+        {message.attachmentName || "Download attachment"}
       </a>
     );
   }
@@ -64,11 +64,13 @@ export function MessageItem({
   author,
   mine,
   onDelete,
+  deleteDisabled = false,
 }: {
   message: Message;
   author: User | undefined;
   mine: boolean;
   onDelete: () => void;
+  deleteDisabled?: boolean;
 }) {
   return (
     <li className="flex gap-3">
@@ -79,7 +81,13 @@ export function MessageItem({
         <MessageAttachment message={message} />
       </div>
       {mine ? (
-        <Button variant="ghost" size="icon" aria-label="Delete message" onClick={onDelete}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Delete message"
+          onClick={onDelete}
+          disabled={deleteDisabled}
+        >
           <Trash2 aria-hidden="true" />
         </Button>
       ) : null}

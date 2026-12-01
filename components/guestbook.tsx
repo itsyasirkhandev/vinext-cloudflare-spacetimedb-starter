@@ -171,17 +171,6 @@ export function Guestbook({ idToken }: { idToken: string }) {
   const sorted = [...messages].sort((a, b) => (a.sent.toDate() < b.sent.toDate() ? 1 : -1));
   const nameOf = (hex: string) => users.find((user) => user.identity.toHexString() === hex);
 
-  if (connectionError) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Could not connect to SpacetimeDB</CardTitle>
-          <CardDescription>{connectionError.message}</CardDescription>
-        </CardHeader>
-      </Card>
-    );
-  }
-
   return (
     <Card>
       <CardHeader>
@@ -192,10 +181,17 @@ export function Guestbook({ idToken }: { idToken: string }) {
           </Badge>
         </CardTitle>
         <CardDescription>
-          This guestbook is public. Messages and attachments can be read by anyone.
+          This guestbook is public. Messages and attachments can be read by anyone. Deleting a
+          message does not delete its attachment.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
+        {connectionError ? (
+          <p role="alert" className="text-sm text-destructive">
+            Connection interrupted: {connectionError.message}. Reconnecting automatically; if the
+            connection does not recover, sign out and sign in again.
+          </p>
+        ) : null}
         <GuestbookForm idToken={idToken} isActive={isActive} sendMessage={sendMessage} />
 
         {deleteError ? (
@@ -211,6 +207,7 @@ export function Guestbook({ idToken }: { idToken: string }) {
               message={message}
               author={nameOf(message.sender.toHexString())}
               mine={isOwnMessage(message.sender, identity)}
+              deleteDisabled={!isActive}
               onDelete={() => void deleteOwnMessage(message.id)}
             />
           ))}

@@ -14,9 +14,15 @@ function messageWith(attachmentKey?: string, attachmentName?: string): Message {
   } as unknown as Message;
 }
 
-function renderMessage(message: Message, mine = false) {
+function renderMessage(message: Message, mine = false, deleteDisabled = false) {
   return renderToStaticMarkup(
-    createElement(MessageItem, { message, mine, author: undefined, onDelete: () => {} }),
+    createElement(MessageItem, {
+      message,
+      mine,
+      deleteDisabled,
+      author: undefined,
+      onDelete: () => {},
+    }),
   );
 }
 
@@ -26,6 +32,7 @@ describe("guestbook message rendering", () => {
     expect(own).toContain("Hello &lt;world&gt;");
     expect(own).toContain('aria-label="Delete message"');
     expect(renderMessage(messageWith())).not.toContain('aria-label="Delete message"');
+    expect(renderMessage(messageWith(), true, true)).toContain("disabled");
   });
 
   it("renders image and PDF attachments with the expected URL and label", () => {
@@ -36,5 +43,6 @@ describe("guestbook message rendering", () => {
     expect(pdf).toContain('href="/api/uploads/example.pdf"');
     expect(pdf).toContain("document");
     expect(pdf).not.toContain('src="/api/uploads/example.pdf"');
+    expect(renderMessage(messageWith("uploads/example.pdf", ""))).toContain("Download attachment");
   });
 });
