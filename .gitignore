@@ -5,6 +5,7 @@ node_modules/
 next-env.d.ts
 /dist/
 .vinext/
+.alchemy/
 .cloudflare/
 spacetimedb/dist/
 *.tmp.mjs

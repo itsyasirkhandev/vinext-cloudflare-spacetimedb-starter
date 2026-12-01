@@ -1,5 +1,5 @@
-import { env } from "cloudflare:workers";
 import { isAuthConfigured, publicConfig } from "@/lib/config";
+import { env } from "@/lib/env";
 
 export function GET() {
   return Response.json({

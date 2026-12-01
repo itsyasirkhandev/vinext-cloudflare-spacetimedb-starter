@@ -1,6 +1,6 @@
-import { env } from "cloudflare:workers";
 import { Data, Effect, Schema } from "effect";
 import { verifyRequest } from "@/lib/auth/verify-token";
+import { env } from "@/lib/env";
 import {
   ALLOWED_CONTENT_TYPES,
   ContentType,
