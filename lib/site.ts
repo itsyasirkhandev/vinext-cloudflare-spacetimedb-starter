@@ -1,12 +1,13 @@
 import { publicConfig } from "@/lib/config";
 
 export const site = {
-  name: "vinext + SpacetimeDB starter",
-  title: "vinext Cloudflare Workers + SpacetimeDB starter template",
+  name: "vinext + SpacetimeDB",
+  title: "vinext + SpacetimeDB starter for Cloudflare Workers",
   description:
-    "Open-source starter for realtime apps: vinext (Next.js API on Vite) on Cloudflare Workers, SpacetimeDB backend, Firebase Auth sign-in with Google, Cloudflare R2 uploads, Effect TypeScript, shadcn/ui, and Tailwind CSS.",
+    "Open-source TypeScript starter combining vinext on Cloudflare Workers, a SpacetimeDB realtime backend, Firebase Google sign-in, Cloudflare R2 uploads, Effect, and Alchemy CI/CD.",
   url: publicConfig.siteUrl,
   repository: "https://github.com/itsyasirkhandev/vinext-cloudflare-spacetimedb-starter",
+  issuesUrl: "https://github.com/itsyasirkhandev/vinext-cloudflare-spacetimedb-starter/issues",
   keywords: [
     "vinext",
     "Cloudflare Workers",
@@ -15,6 +16,7 @@ export const site = {
     "Firebase Auth",
     "Google sign-in",
     "Effect TypeScript",
+    "Alchemy",
     "shadcn/ui",
     "Tailwind CSS",
     "Vite+",

@@ -1,10 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-heading",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-sans",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -13,6 +25,7 @@ export const metadata: Metadata = {
   applicationName: site.name,
   keywords: [...site.keywords],
   alternates: { canonical: "/" },
+  other: { "text-scale": "scale" },
   openGraph: {
     type: "website",
     url: "/",
@@ -25,14 +38,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f38020",
-  colorScheme: "light",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf9f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#131210" },
+  ],
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={cn("font-sans", geist.variable)}>
-      <body className="bg-background text-foreground antialiased">{children}</body>
+    <html lang="en" className={cn(inter.variable, bricolage.variable)}>
+      <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
+        {children}
+      </body>
     </html>
   );
 }

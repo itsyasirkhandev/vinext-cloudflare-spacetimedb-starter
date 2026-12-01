@@ -17,7 +17,9 @@ function ImageAttachment({
     <img
       src={uploadUrl(attachmentKey)}
       alt={name || "Attachment"}
-      className="max-h-64 w-auto rounded-md border"
+      width={640}
+      height={360}
+      className="mt-1 max-h-64 w-auto rounded-md border border-border object-contain"
       loading="lazy"
     />
   );
@@ -27,7 +29,10 @@ function MessageAttachment({ message }: { message: Message }) {
   if (!message.attachmentKey) return null;
   if (message.attachmentKey.endsWith(".pdf")) {
     return (
-      <a className="text-sm underline" href={uploadUrl(message.attachmentKey)}>
+      <a
+        className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-brand underline underline-offset-4 hover:opacity-85"
+        href={uploadUrl(message.attachmentKey)}
+      >
         {message.attachmentName || "Download attachment"}
       </a>
     );
@@ -50,9 +55,12 @@ function AuthorAvatar({ author }: { author: User | undefined }) {
 
 function AuthorDetails({ author, message }: { author: User | undefined; message: Message }) {
   return (
-    <p className="text-sm">
-      <span className="font-medium">{author?.name ?? "Unknown"}</span>{" "}
-      <time className="text-muted-foreground" dateTime={message.sent.toDate().toISOString()}>
+    <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+      <span className="font-medium text-foreground">{author?.name ?? "Unknown"}</span>
+      <time
+        className="text-xs text-muted-foreground"
+        dateTime={message.sent.toDate().toISOString()}
+      >
         {message.sent.toDate().toLocaleString()}
       </time>
     </p>
@@ -73,20 +81,22 @@ export function MessageItem({
   deleteDisabled?: boolean;
 }) {
   return (
-    <li className="flex gap-3">
+    <li className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
       <AuthorAvatar author={author} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <AuthorDetails author={author} message={message} />
-        <p className="break-words">{message.text}</p>
+        <p className="break-words text-sm leading-relaxed text-foreground">{message.text}</p>
         <MessageAttachment message={message} />
       </div>
       {mine ? (
         <Button
+          type="button"
           variant="ghost"
           size="icon"
           aria-label="Delete message"
           onClick={onDelete}
           disabled={deleteDisabled}
+          className="min-h-11 min-w-11 shrink-0"
         >
           <Trash2 aria-hidden="true" />
         </Button>

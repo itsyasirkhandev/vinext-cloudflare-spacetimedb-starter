@@ -6,7 +6,6 @@ import { useId, useRef, useState, type FormEvent, type RefObject } from "react";
 import type { Identity } from "spacetimedb";
 import { useReducer, useSpacetimeDB, useTable } from "spacetimedb/react";
 import { MessageItem } from "@/components/guestbook-message";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -50,37 +49,42 @@ function GuestbookFields({
 }) {
   const disabled = inputDisabled(isActive, busy);
   return (
-    <>
-      <label htmlFor="guestbook-text" className="sr-only">
-        Message
-      </label>
-      <Input
-        id="guestbook-text"
-        value={text}
-        maxLength={500}
-        placeholder="Say hello…"
-        onChange={(event) => setText(event.target.value)}
-        disabled={disabled}
-      />
-      <div className="flex flex-wrap items-center gap-3">
-        <label htmlFor={fileInputId} className="text-sm text-muted-foreground">
-          <Paperclip className="mr-1 inline size-4" aria-hidden="true" />
-          Optional attachment (PNG, JPEG, WebP, GIF, PDF, 5 MB max)
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="guestbook-text" className="text-sm font-medium text-foreground">
+          Message
         </label>
-        <input
-          id={fileInputId}
-          ref={fileInputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
-          className="text-sm"
+        <Input
+          id="guestbook-text"
+          value={text}
+          maxLength={500}
+          placeholder="Write a note to test realtime sync…"
+          onChange={(event) => setText(event.target.value)}
           disabled={disabled}
+          className="min-h-11 bg-background"
         />
-        <Button type="submit" disabled={disabled || !text.trim()} className="ml-auto">
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <label htmlFor={fileInputId} className="text-xs font-medium text-muted-foreground">
+            <Paperclip className="mr-1 inline size-3.5" aria-hidden="true" />
+            Optional attachment (PNG, JPEG, WebP, GIF, PDF, 5 MB max)
+          </label>
+          <input
+            id={fileInputId}
+            ref={fileInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
+            className="max-w-full text-sm text-muted-foreground file:mr-3 file:rounded-md file:border file:border-border file:bg-secondary file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-foreground"
+            disabled={disabled}
+          />
+        </div>
+        <Button type="submit" disabled={disabled || !text.trim()} className="min-h-11 px-5">
           <Send aria-hidden="true" />
           {busy ? "Sending…" : "Send"}
         </Button>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -141,9 +145,20 @@ function GuestbookForm({
 }
 
 function MessageListStatus({ loading, empty }: { loading: boolean; empty: boolean }) {
-  if (loading) return <li className="text-sm text-muted-foreground">Loading messages…</li>;
-  if (empty)
-    return <li className="text-sm text-muted-foreground">No messages yet. Be the first!</li>;
+  if (loading) {
+    return (
+      <li className="rounded-md border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+        Loading messages…
+      </li>
+    );
+  }
+  if (empty) {
+    return (
+      <li className="rounded-md border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+        No messages yet. Be the first!
+      </li>
+    );
+  }
   return null;
 }
 
@@ -172,22 +187,33 @@ export function Guestbook({ idToken }: { idToken: string }) {
   const nameOf = (hex: string) => users.find((user) => user.identity.toHexString() === hex);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          Realtime guestbook
-          <Badge variant={isActive ? "default" : "secondary"}>
+    <Card className="border-border bg-card shadow-xs">
+      <CardHeader className="border-b border-border pb-4">
+        <CardTitle className="flex flex-wrap items-center justify-between gap-2 font-heading text-lg">
+          <span>Realtime guestbook</span>
+          <span
+            className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-secondary px-2.5 py-0.5 font-sans text-xs font-medium text-foreground"
+            aria-live="polite"
+          >
+            <span
+              className={
+                isActive
+                  ? "size-2 rounded-full bg-status-live"
+                  : "size-2 rounded-full bg-muted-foreground"
+              }
+              aria-hidden="true"
+            />
             {isActive ? "Live" : "Connecting"}
-          </Badge>
+          </span>
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-muted-foreground">
           This guestbook is public. Messages and attachments can be read by anyone. Deleting a
           message does not delete its attachment.
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-6">
+      <CardContent className="flex flex-col gap-6 pt-5">
         {connectionError ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
             Connection interrupted: {connectionError.message}. Reconnecting automatically; if the
             connection does not recover, sign out and sign in again.
           </p>
@@ -199,7 +225,7 @@ export function Guestbook({ idToken }: { idToken: string }) {
             Could not delete message: {deleteError}
           </p>
         ) : null}
-        <ul className="flex flex-col gap-4" aria-live="polite">
+        <ul className="flex flex-col divide-y divide-border" aria-live="polite">
           <MessageListStatus loading={!messagesReady} empty={sorted.length === 0} />
           {sorted.map((message) => (
             <MessageItem

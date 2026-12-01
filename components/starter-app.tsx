@@ -10,10 +10,10 @@ import { isAuthConfigured } from "@/lib/config";
 
 function StatusCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <Card>
+    <Card className="border-border bg-card shadow-xs">
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{children}</CardDescription>
+        <CardTitle className="font-heading text-lg">{title}</CardTitle>
+        <CardDescription className="text-muted-foreground">{children}</CardDescription>
       </CardHeader>
     </Card>
   );
@@ -23,7 +23,7 @@ function SetupRequired() {
   return (
     <StatusCard title="Finish setup to enable sign-in">
       Set <code>NEXT_PUBLIC_FIREBASE_API_KEY</code>, <code>NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN</code>,
-      and <code>NEXT_PUBLIC_FIREBASE_PROJECT_ID</code> in <code>.env.local</code> and set{" "}
+      and <code>NEXT_PUBLIC_FIREBASE_PROJECT_ID</code> in <code>.env.local</code>, then set{" "}
       <code>FIREBASE_PROJECT_ID</code> in <code>spacetimedb/src/auth-config.ts</code>. See the
       README for the Firebase Auth and Google provider steps.
     </StatusCard>
@@ -32,16 +32,18 @@ function SetupRequired() {
 
 function SignInCard({ onSignIn }: { onSignIn: () => void }) {
   return (
-    <Card>
+    <Card className="border-border bg-card shadow-xs">
       <CardHeader>
-        <CardTitle>Sign in to join the realtime guestbook</CardTitle>
-        <CardDescription>
-          This guestbook is public: messages, profiles, and attachments can be read by anyone. Sign
-          in with Google via Firebase Auth to post.
+        <CardTitle className="font-heading text-lg">
+          Sign in to post to the guestbook
+        </CardTitle>
+        <CardDescription className="text-muted-foreground">
+          Anyone can read messages and attachments in this demo. Sign in with Google via Firebase
+          Auth to write a message or attach a file.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Button onClick={onSignIn}>
+        <Button type="button" onClick={onSignIn} className="min-h-11 px-5">
           <LogIn aria-hidden="true" />
           Continue with Google
         </Button>
@@ -63,14 +65,21 @@ function SignedInSession({
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3">
         <p className="text-sm text-muted-foreground">
           Signed in as{" "}
           <span className="font-medium text-foreground">
             {user.displayName ?? user.email ?? "Signed-in user"}
           </span>
         </p>
-        <Button variant="outline" size="sm" onClick={onSignOut} disabled={signingOut}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={onSignOut}
+          disabled={signingOut}
+          className="min-h-11 px-4"
+        >
           <LogOut aria-hidden="true" />
           Sign out
         </Button>
@@ -88,13 +97,15 @@ function SessionGate() {
   }
   if (auth.error && !auth.user) {
     return (
-      <Card>
+      <Card className="border-border bg-card shadow-xs">
         <CardHeader>
-          <CardTitle>Sign-in failed</CardTitle>
-          <CardDescription>{auth.error.message}</CardDescription>
+          <CardTitle className="font-heading text-lg">Sign-in failed</CardTitle>
+          <CardDescription className="text-destructive">{auth.error.message}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button onClick={auth.clearError}>Try again</Button>
+          <Button type="button" onClick={auth.clearError} className="min-h-11 px-5">
+            Try again
+          </Button>
         </CardContent>
       </Card>
     );
