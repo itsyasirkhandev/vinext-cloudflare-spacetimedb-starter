@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 
-type Theme = "light" | "dark";
+type Theme = "dark" | "light";
 
 function readInitialTheme(): Theme {
-  if (typeof window === "undefined") return "light";
+  if (typeof window === "undefined") return "dark";
   const stored = window.localStorage.getItem("theme");
   if (stored === "light" || stored === "dark") return stored;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return "dark";
 }
 
 function applyTheme(theme: Theme) {
@@ -18,7 +18,7 @@ function applyTheme(theme: Theme) {
 }
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
     const initial = readInitialTheme();
@@ -45,12 +45,12 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={nextLabel}
       aria-pressed={theme === "dark"}
-      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted active:bg-secondary"
+      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-border bg-secondary px-3 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-muted active:opacity-85"
     >
       {theme === "dark" ? (
         <svg
-          width="16"
-          height="16"
+          width="15"
+          height="15"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -64,8 +64,8 @@ export function ThemeToggle() {
         </svg>
       ) : (
         <svg
-          width="16"
-          height="16"
+          width="15"
+          height="15"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
