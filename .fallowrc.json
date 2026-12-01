@@ -6,11 +6,15 @@
     "app/**/route.ts",
     "app/robots.ts",
     "app/sitemap.ts",
-    "cloudflare.config.ts",
+    "alchemy.run.ts",
     "components/ui/**"
   ],
-  "ignorePatterns": ["lib/module_bindings/**"],
-  "ignoreDependencies": ["next"],
+  "ignorePatterns": ["lib/module_bindings/**", ".alchemy/**"],
+  "ignoreDependencies": [
+    "next",
+    "@alchemy.run/frontend-frameworks",
+    "@effect/platform-node"
+  ],
   "ignoreBinaries": ["spacetime"],
   "rules": {
     "introduced-clone-group": "error",

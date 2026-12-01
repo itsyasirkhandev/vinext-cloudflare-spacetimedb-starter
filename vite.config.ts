@@ -1,10 +1,10 @@
 import { defineConfig, lazyPlugins } from "vite-plus";
 import vinext from "vinext";
-import { cloudflare } from "@cloudflare/vite-plugin";
 
 const generated = [
   "lib/module_bindings/**",
   "spacetimedb/dist/**",
+  ".alchemy/**",
   ".cloudflare/**",
   "dist/**",
   ".vinext/**",
@@ -20,13 +20,7 @@ export default defineConfig({
     // SpacetimeDB module tests live in spacetimedb/ and run with `pnpm test:module`.
     include: ["lib/**/*.test.ts"],
   },
-  plugins: lazyPlugins(() => [
-    vinext(),
-    cloudflare({
-      viteEnvironment: {
-        name: "rsc",
-        childEnvironments: ["ssr"],
-      },
-    }),
-  ]),
+  // Alchemy's `Cloudflare.Website.Vinext` injects its own Cloudflare Vite plugin
+  // during `alchemy dev` and `alchemy deploy`; do not register `@cloudflare/vite-plugin`.
+  plugins: lazyPlugins(() => [vinext()]),
 });

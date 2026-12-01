@@ -3,6 +3,7 @@
   "ignore": {
     "files": [
       "lib/module_bindings/**",
+      ".alchemy/**",
       ".cloudflare/**",
       ".vinext/**",
       ".next/**",
