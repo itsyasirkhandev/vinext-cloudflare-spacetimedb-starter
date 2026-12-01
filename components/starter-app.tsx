@@ -34,9 +34,7 @@ function SignInCard({ onSignIn }: { onSignIn: () => void }) {
   return (
     <Card className="border-border bg-card shadow-xs">
       <CardHeader>
-        <CardTitle className="font-heading text-lg">
-          Sign in to post to the guestbook
-        </CardTitle>
+        <CardTitle className="font-heading text-lg">Sign in to post to the guestbook</CardTitle>
         <CardDescription className="text-muted-foreground">
           Anyone can read messages and attachments in this demo. Sign in with Google via Firebase
           Auth to write a message or attach a file.

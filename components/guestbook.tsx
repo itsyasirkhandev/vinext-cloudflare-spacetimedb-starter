@@ -213,7 +213,10 @@ export function Guestbook({ idToken }: { idToken: string }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-6 pt-5">
         {connectionError ? (
-          <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+          >
             Connection interrupted: {connectionError.message}. Reconnecting automatically; if the
             connection does not recover, sign out and sign in again.
           </p>

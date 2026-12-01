@@ -102,13 +102,7 @@ export default function Home() {
             href="#main-content"
             className="inline-flex min-h-11 items-center gap-2.5 font-heading text-base font-bold tracking-tight text-foreground"
           >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 32 32"
-              aria-hidden="true"
-              className="shrink-0"
-            >
+            <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
               <rect width="32" height="32" rx="7" fill="#f38020" />
               <path
                 d="M9 10l7 12 7-12"
@@ -162,8 +156,8 @@ export default function Home() {
               </h1>
 
               <p className="max-w-prose text-base leading-relaxed text-muted-foreground sm:text-lg">
-                Start from one TypeScript repository that connects vinext on Cloudflare Workers to
-                a SpacetimeDB module, Firebase Google sign-in, Cloudflare R2 uploads, and automated
+                Start from one TypeScript repository that connects vinext on Cloudflare Workers to a
+                SpacetimeDB module, Firebase Google sign-in, Cloudflare R2 uploads, and automated
                 Alchemy preview deploys.
               </p>
 
