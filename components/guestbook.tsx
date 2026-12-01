@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import { Effect } from "effect";
 import { AlertCircle, Paperclip, Send } from "lucide-react";
 import { useId, useRef, useState, type FormEvent, type RefObject } from "react";
@@ -229,7 +230,10 @@ export function Guestbook({ idToken }: { idToken: string }) {
           <Badge variant={isActive ? "default" : "secondary"}>
             <span
               aria-hidden="true"
-              className={`size-1.5 rounded-full ${isActive ? "bg-primary-foreground" : "bg-muted-foreground"}`}
+              className={cn(
+                "size-1.5 rounded-full",
+                isActive ? "bg-primary-foreground" : "bg-muted-foreground",
+              )}
             />
             {isActive ? "Live" : "Connecting"}
           </Badge>

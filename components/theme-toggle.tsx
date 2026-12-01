@@ -57,7 +57,11 @@ export function ThemeToggle() {
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       className="min-h-11 gap-2 px-3 sm:min-h-9"
     >
-      {isDark ? <Sun aria-hidden="true" className="size-4" /> : <Moon aria-hidden="true" className="size-4" />}
+      {isDark ? (
+        <Sun aria-hidden="true" className="size-4" />
+      ) : (
+        <Moon aria-hidden="true" className="size-4" />
+      )}
       <span>{isDark ? "Light" : "Dark"}</span>
     </Button>
   );

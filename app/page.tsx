@@ -56,10 +56,7 @@ export default function Home() {
 
       <header className="border-b border-border bg-background">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <a
-            href="/"
-            className="inline-flex min-h-11 items-center gap-2.5 text-sm font-semibold tracking-tight text-foreground sm:min-h-9"
-          >
+          <span className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-foreground">
             <span
               aria-hidden="true"
               className="inline-flex size-6 items-center justify-center rounded-md bg-primary font-mono text-xs font-bold text-primary-foreground"
@@ -67,7 +64,7 @@ export default function Home() {
               V
             </span>
             <span>{site.name}</span>
-          </a>
+          </span>
 
           <nav aria-label="Primary" className="flex items-center gap-3">
             <a
@@ -92,7 +89,10 @@ export default function Home() {
           dangerouslySetInnerHTML={{ __html: serializeJsonForHtml(jsonLd) }}
         />
 
-        <section aria-labelledby="hero-heading" className="max-w-3xl border-b border-border pb-8 sm:pb-10">
+        <section
+          aria-labelledby="hero-heading"
+          className="max-w-3xl border-b border-border pb-8 sm:pb-10"
+        >
           <h1
             id="hero-heading"
             className="text-[clamp(1.875rem,1.35rem+2.2vw,3rem)] leading-[1.12] font-semibold tracking-tight text-foreground"
@@ -163,9 +163,7 @@ export default function Home() {
             </dl>
 
             <details className="rounded-lg border border-border bg-card p-4 text-sm">
-              <summary className="font-medium text-foreground">
-                Local configuration files
-              </summary>
+              <summary className="font-medium text-foreground">Local configuration files</summary>
               <ul className="mt-3 flex flex-col gap-2 text-muted-foreground">
                 <li>
                   <code className="font-mono text-xs text-foreground">.env.local</code> holds the
@@ -175,8 +173,9 @@ export default function Home() {
                   <code className="font-mono text-xs text-foreground">
                     spacetimedb/src/auth-config.ts
                   </code>{" "}
-                  sets <code className="font-mono text-xs text-foreground">FIREBASE_PROJECT_ID</code>{" "}
-                  for token verification.
+                  sets{" "}
+                  <code className="font-mono text-xs text-foreground">FIREBASE_PROJECT_ID</code> for
+                  token verification.
                 </li>
               </ul>
             </details>

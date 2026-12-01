@@ -30,9 +30,11 @@ function StatusCard({
 function SetupRequired() {
   return (
     <StatusCard title="Configure Firebase Auth to run the demo">
-      Add <code className="font-mono text-xs text-foreground">NEXT_PUBLIC_FIREBASE_API_KEY</code>,{" "}
+      Add{" "}
+      <code className="font-mono text-xs text-foreground">NEXT_PUBLIC_FIREBASE_API_KEY</code>,{" "}
       <code className="font-mono text-xs text-foreground">NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN</code>,
-      and <code className="font-mono text-xs text-foreground">NEXT_PUBLIC_FIREBASE_PROJECT_ID</code>{" "}
+      and{" "}
+      <code className="font-mono text-xs text-foreground">NEXT_PUBLIC_FIREBASE_PROJECT_ID</code>{" "}
       to <code className="font-mono text-xs text-foreground">.env.local</code>, then set{" "}
       <code className="font-mono text-xs text-foreground">FIREBASE_PROJECT_ID</code> in{" "}
       <code className="font-mono text-xs text-foreground">spacetimedb/src/auth-config.ts</code>.
