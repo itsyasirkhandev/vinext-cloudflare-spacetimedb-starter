@@ -134,26 +134,31 @@
     overflow-x: clip;
   }
 
-  :where(
-    a[href],
-    button:not(:disabled),
-    summary,
-    select:not(:disabled),
-    input[type="checkbox"]:not(:disabled),
-    input[type="radio"]:not(:disabled),
-    label[for],
-    [role="button"]:not([aria-disabled="true"]),
-    [role="tab"]:not([aria-disabled="true"]),
-    [role="switch"]:not([aria-disabled="true"])
-  ) {
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  label[for],
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
     cursor: pointer;
   }
 
-  :where(:disabled, [aria-disabled="true"]) {
+  :disabled,
+  [aria-disabled="true"] {
     cursor: not-allowed;
   }
 
-  :where(a[href], button, summary, input, select, textarea, [tabindex]):focus-visible {
+  a[href]:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 2px;
   }

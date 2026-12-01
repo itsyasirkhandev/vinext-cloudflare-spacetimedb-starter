@@ -7,7 +7,12 @@ import "./globals.css";
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
-const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}}catch(e){}})();`;
+const themeInitScript = [
+  "(function(){try{var t=localStorage.getItem('theme');",
+  "var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);",
+  "if(d){document.documentElement.classList.add('dark');",
+  "document.documentElement.style.colorScheme='dark';}}catch(e){}})();",
+].join("");
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
