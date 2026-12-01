@@ -1,3 +1,4 @@
+import { cloudflare } from "@cloudflare/vite-plugin";
 import { recommended } from "@effect/tsgo/oxlint-presets";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import vinext from "vinext";
@@ -27,7 +28,13 @@ export default defineConfig({
       external: ["cloudflare:workers"],
     },
   },
-  // Alchemy's `Cloudflare.Website.Vinext` injects its own Cloudflare Vite plugin
-  // during `alchemy dev` and `alchemy deploy`; do not register `@cloudflare/vite-plugin`.
-  plugins: lazyPlugins(() => [vinext()]),
+  // Register `@cloudflare/vite-plugin` so `vp build` and `wrangler preview` work in
+  // Cloudflare Workers Builds; Alchemy's `Cloudflare.Website.Vinext` automatically
+  // no-ops it during `alchemy dev` and `alchemy deploy`.
+  plugins: lazyPlugins(() => [
+    vinext(),
+    cloudflare({
+      viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
+    }),
+  ]),
 });
