@@ -1,7 +1,7 @@
 "use client";
 
 import { Effect } from "effect";
-import { Paperclip, Send } from "lucide-react";
+import { AlertCircle, Paperclip, Send } from "lucide-react";
 import { useId, useRef, useState, type FormEvent, type RefObject } from "react";
 import type { Identity } from "spacetimedb";
 import { useReducer, useSpacetimeDB, useTable } from "spacetimedb/react";
@@ -36,48 +36,70 @@ function inputDisabled(isActive: boolean, busy: boolean) {
 function GuestbookFields({
   text,
   setText,
+  textInputRef,
   fileInputId,
   fileInputRef,
   busy,
   isActive,
+  hasError,
+  errorId,
 }: {
   text: string;
   setText: (value: string) => void;
+  textInputRef: RefObject<HTMLInputElement | null>;
   fileInputId: string;
   fileInputRef: RefObject<HTMLInputElement | null>;
   busy: boolean;
   isActive: boolean;
+  hasError: boolean;
+  errorId: string;
 }) {
   const disabled = inputDisabled(isActive, busy);
   return (
     <>
-      <label htmlFor="guestbook-text" className="sr-only">
-        Message
-      </label>
-      <Input
-        id="guestbook-text"
-        value={text}
-        maxLength={500}
-        placeholder="Say hello…"
-        onChange={(event) => setText(event.target.value)}
-        disabled={disabled}
-      />
-      <div className="flex flex-wrap items-center gap-3">
-        <label htmlFor={fileInputId} className="text-sm text-muted-foreground">
-          <Paperclip className="mr-1 inline size-4" aria-hidden="true" />
-          Optional attachment (PNG, JPEG, WebP, GIF, PDF, 5 MB max)
-        </label>
-        <input
-          id={fileInputId}
-          ref={fileInputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
-          className="text-sm"
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <label htmlFor="guestbook-text" className="text-sm font-medium text-foreground">
+            Message
+          </label>
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+            {text.length}/500
+          </span>
+        </div>
+        <Input
+          id="guestbook-text"
+          ref={textInputRef}
+          value={text}
+          maxLength={500}
+          placeholder="Write a note for the guestbook..."
+          aria-invalid={hasError}
+          aria-describedby={hasError ? errorId : undefined}
+          onChange={(event) => setText(event.target.value)}
           disabled={disabled}
         />
-        <Button type="submit" disabled={disabled || !text.trim()} className="ml-auto">
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <label
+            htmlFor={fileInputId}
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"
+          >
+            <Paperclip className="size-4 shrink-0" aria-hidden="true" />
+            <span>Attachment (PNG, JPEG, WebP, GIF, PDF, 5 MB max)</span>
+          </label>
+          <input
+            id={fileInputId}
+            ref={fileInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
+            className="block w-full min-w-0 text-sm text-muted-foreground file:mr-3 file:min-h-9 file:rounded-md file:border file:border-border file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-foreground hover:file:bg-muted"
+            disabled={disabled}
+          />
+        </div>
+        <Button type="submit" disabled={disabled} className="w-full shrink-0 sm:w-auto">
           <Send aria-hidden="true" />
-          {busy ? "Sending…" : "Send"}
+          {busy ? "Sending..." : "Post message"}
         </Button>
       </div>
     </>
@@ -101,11 +123,17 @@ function GuestbookForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputId = useId();
+  const errorId = useId();
+  const textInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!text.trim()) return;
+    if (!text.trim()) {
+      setError("Enter a message before posting.");
+      textInputRef.current?.focus();
+      return;
+    }
     const file = fileInputRef.current?.files?.[0] ?? null;
     setBusy(true);
     setError(null);
@@ -122,18 +150,29 @@ function GuestbookForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3" aria-busy={busy}>
+    <form onSubmit={onSubmit} className="flex flex-col gap-4" aria-busy={busy} noValidate>
       <GuestbookFields
         text={text}
-        setText={setText}
+        setText={(value) => {
+          setText(value);
+          if (error && value.trim()) setError(null);
+        }}
+        textInputRef={textInputRef}
         fileInputId={fileInputId}
         fileInputRef={fileInputRef}
         busy={busy}
         isActive={isActive}
+        hasError={Boolean(error)}
+        errorId={errorId}
       />
       {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
+        <p
+          id={errorId}
+          role="alert"
+          className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
+          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <span>{error}</span>
         </p>
       ) : null}
     </form>
@@ -141,9 +180,20 @@ function GuestbookForm({
 }
 
 function MessageListStatus({ loading, empty }: { loading: boolean; empty: boolean }) {
-  if (loading) return <li className="text-sm text-muted-foreground">Loading messages…</li>;
-  if (empty)
-    return <li className="text-sm text-muted-foreground">No messages yet. Be the first!</li>;
+  if (loading) {
+    return (
+      <li role="status" className="py-4 text-sm text-muted-foreground">
+        Loading guestbook messages...
+      </li>
+    );
+  }
+  if (empty) {
+    return (
+      <li className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+        No messages yet. Post the first note above.
+      </li>
+    );
+  }
   return null;
 }
 
@@ -173,33 +223,47 @@ export function Guestbook({ idToken }: { idToken: string }) {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          Realtime guestbook
+      <CardHeader className="border-b border-border pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle>Realtime guestbook</CardTitle>
           <Badge variant={isActive ? "default" : "secondary"}>
+            <span
+              aria-hidden="true"
+              className={`size-1.5 rounded-full ${isActive ? "bg-primary-foreground" : "bg-muted-foreground"}`}
+            />
             {isActive ? "Live" : "Connecting"}
           </Badge>
-        </CardTitle>
+        </div>
         <CardDescription>
-          This guestbook is public. Messages and attachments can be read by anyone. Deleting a
-          message does not delete its attachment.
+          Public feed synced through SpacetimeDB. Deleting a message removes the entry from the
+          table, not its R2 file.
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-6">
+      <CardContent className="flex flex-col gap-6 pt-5">
         {connectionError ? (
-          <p role="alert" className="text-sm text-destructive">
-            Connection interrupted: {connectionError.message}. Reconnecting automatically; if the
-            connection does not recover, sign out and sign in again.
+          <p
+            role="alert"
+            className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
+            <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <span>
+              Connection interrupted: {connectionError.message}. Reconnecting automatically; if
+              this persists, sign out and sign in again.
+            </span>
           </p>
         ) : null}
         <GuestbookForm idToken={idToken} isActive={isActive} sendMessage={sendMessage} />
 
         {deleteError ? (
-          <p role="alert" className="text-sm text-destructive">
-            Could not delete message: {deleteError}
+          <p
+            role="alert"
+            className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
+            <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <span>Could not delete message: {deleteError}</span>
           </p>
         ) : null}
-        <ul className="flex flex-col gap-4" aria-live="polite">
+        <ul className="flex flex-col divide-y divide-border" aria-live="polite">
           <MessageListStatus loading={!messagesReady} empty={sorted.length === 0} />
           {sorted.map((message) => (
             <MessageItem

@@ -1,16 +1,24 @@
 "use client";
 
 import type { User } from "firebase/auth";
-import { LogIn, LogOut } from "lucide-react";
+import { AlertCircle, LogIn, LogOut } from "lucide-react";
 import { AppProviders, useFirebaseAuth } from "@/components/app-providers";
 import { Guestbook } from "@/components/guestbook";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { isAuthConfigured } from "@/lib/config";
 
-function StatusCard({ title, children }: { title: string; children: React.ReactNode }) {
+function StatusCard({
+  title,
+  role,
+  children,
+}: {
+  title: string;
+  role?: "status" | "alert";
+  children: React.ReactNode;
+}) {
   return (
-    <Card>
+    <Card role={role}>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{children}</CardDescription>
@@ -21,11 +29,14 @@ function StatusCard({ title, children }: { title: string; children: React.ReactN
 
 function SetupRequired() {
   return (
-    <StatusCard title="Finish setup to enable sign-in">
-      Set <code>NEXT_PUBLIC_FIREBASE_API_KEY</code>, <code>NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN</code>,
-      and <code>NEXT_PUBLIC_FIREBASE_PROJECT_ID</code> in <code>.env.local</code> and set{" "}
-      <code>FIREBASE_PROJECT_ID</code> in <code>spacetimedb/src/auth-config.ts</code>. See the
-      README for the Firebase Auth and Google provider steps.
+    <StatusCard title="Configure Firebase Auth to run the demo">
+      Add <code className="font-mono text-xs text-foreground">NEXT_PUBLIC_FIREBASE_API_KEY</code>,{" "}
+      <code className="font-mono text-xs text-foreground">NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN</code>,
+      and <code className="font-mono text-xs text-foreground">NEXT_PUBLIC_FIREBASE_PROJECT_ID</code>{" "}
+      to <code className="font-mono text-xs text-foreground">.env.local</code>, then set{" "}
+      <code className="font-mono text-xs text-foreground">FIREBASE_PROJECT_ID</code> in{" "}
+      <code className="font-mono text-xs text-foreground">spacetimedb/src/auth-config.ts</code>.
+      The repository README covers the Google provider setup.
     </StatusCard>
   );
 }
@@ -34,14 +45,14 @@ function SignInCard({ onSignIn }: { onSignIn: () => void }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Sign in to join the realtime guestbook</CardTitle>
+        <CardTitle>Sign in to post to the guestbook</CardTitle>
         <CardDescription>
-          This guestbook is public: messages, profiles, and attachments can be read by anyone. Sign
-          in with Google via Firebase Auth to post.
+          Messages, display names, and uploaded files in this guestbook are public. Sign in with
+          Google via Firebase Auth to publish a message.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Button onClick={onSignIn}>
+        <Button type="button" onClick={onSignIn}>
           <LogIn aria-hidden="true" />
           Continue with Google
         </Button>
@@ -63,16 +74,16 @@ function SignedInSession({
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3">
+        <p className="min-w-0 text-sm text-muted-foreground">
           Signed in as{" "}
-          <span className="font-medium text-foreground">
+          <span className="font-medium break-words text-foreground">
             {user.displayName ?? user.email ?? "Signed-in user"}
           </span>
         </p>
-        <Button variant="outline" size="sm" onClick={onSignOut} disabled={signingOut}>
+        <Button type="button" variant="outline" size="sm" onClick={onSignOut} disabled={signingOut}>
           <LogOut aria-hidden="true" />
-          Sign out
+          {signingOut ? "Signing out..." : "Sign out"}
         </Button>
       </div>
       <Guestbook idToken={idToken} />
@@ -84,17 +95,26 @@ function SessionGate() {
   const auth = useFirebaseAuth();
 
   if (auth.isLoading || auth.isSigningOut) {
-    return <StatusCard title="Loading session…">Checking Firebase Auth.</StatusCard>;
+    return (
+      <StatusCard title="Checking session..." role="status">
+        Verifying your Firebase Auth state.
+      </StatusCard>
+    );
   }
   if (auth.error && !auth.user) {
     return (
-      <Card>
+      <Card role="alert">
         <CardHeader>
-          <CardTitle>Sign-in failed</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-destructive">
+            <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
+            Sign-in failed
+          </CardTitle>
           <CardDescription>{auth.error.message}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button onClick={auth.clearError}>Try again</Button>
+          <Button type="button" onClick={auth.clearError}>
+            Try again
+          </Button>
         </CardContent>
       </Card>
     );
@@ -105,16 +125,22 @@ function SessionGate() {
 
   if (!auth.idToken) {
     return (
-      <StatusCard title="Sign-in incomplete">
-        No ID token was returned. Please sign in again.
+      <StatusCard title="Sign-in incomplete" role="alert">
+        Firebase did not return an ID token. Sign in again to connect.
       </StatusCard>
     );
   }
   return (
     <>
       {auth.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          Session error: {auth.error.message}. If reconnecting fails, sign out and sign in again.
+        <p
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
+          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <span>
+            Session error: {auth.error.message}. If reconnecting fails, sign out and sign in again.
+          </span>
         </p>
       ) : null}
       <SignedInSession
@@ -130,7 +156,13 @@ function SessionGate() {
 export function StarterApp() {
   if (!isAuthConfigured) return <SetupRequired />;
   return (
-    <AppProviders fallback={<StatusCard title="Loading…">Starting the app.</StatusCard>}>
+    <AppProviders
+      fallback={
+        <StatusCard title="Starting app..." role="status">
+          Initializing authentication and realtime providers.
+        </StatusCard>
+      }
+    >
       <SessionGate />
     </AppProviders>
   );
