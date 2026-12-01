@@ -1,5 +1,5 @@
 import { schema, SenderError, t, table } from "spacetimedb/server";
-import { profileFromClaims, requireSpacetimeAuth } from "./auth";
+import { profileFromClaims, requireFirebaseAuth } from "./auth";
 
 /** Signed-in users. Public so every client can render names and presence. */
 const user = table(
@@ -37,7 +37,7 @@ const ATTACHMENT_KEY_PATTERN =
 export const init = spacetimedb.init((_ctx) => {});
 
 export const onConnect = spacetimedb.clientConnected((ctx) => {
-  const jwt = requireSpacetimeAuth(ctx.senderAuth.jwt);
+  const jwt = requireFirebaseAuth(ctx.senderAuth.jwt);
   const profile = profileFromClaims(jwt);
   const existing = ctx.db.user.identity.find(ctx.sender);
   if (existing) {
@@ -73,7 +73,7 @@ export const send_message = spacetimedb.reducer(
     attachmentName: t.option(t.string()),
   },
   (ctx, { text, attachmentKey, attachmentName }) => {
-    requireSpacetimeAuth(ctx.senderAuth.jwt);
+    requireFirebaseAuth(ctx.senderAuth.jwt);
     const body = text.trim();
     if (body.length === 0) throw new SenderError("Messages must not be empty");
     if (body.length > MAX_MESSAGE_LENGTH) {
@@ -94,7 +94,7 @@ export const send_message = spacetimedb.reducer(
 );
 
 export const delete_message = spacetimedb.reducer({ id: t.u64() }, (ctx, { id }) => {
-  requireSpacetimeAuth(ctx.senderAuth.jwt);
+  requireFirebaseAuth(ctx.senderAuth.jwt);
   const existing = ctx.db.message.id.find(id);
   if (!existing) throw new SenderError("Message not found");
   if (!existing.sender.isEqual(ctx.sender)) {

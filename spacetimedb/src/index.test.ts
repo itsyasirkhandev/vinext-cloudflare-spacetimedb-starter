@@ -2,21 +2,20 @@ import { ConnectionId, type Identity } from "spacetimedb";
 import { createModuleTestHarness, TestAuth } from "spacetimedb/server/test-utils";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { requireSpacetimeAuth } from "./auth";
+import { requireFirebaseAuth } from "./auth";
 import spacetime, * as moduleExports from "./index";
 
-const CLIENT_ID = "client_test";
-const ISSUER = "https://auth.spacetimedb.com/oidc";
+const PROJECT_ID = "firebase-test-project";
+const ISSUER = `https://securetoken.google.com/${PROJECT_ID}`;
 
 vi.mock("./auth-config", () => ({
-  SPACETIMEAUTH_ISSUER: "https://auth.spacetimedb.com/oidc",
-  SPACETIMEAUTH_CLIENT_IDS: ["client_test"],
+  FIREBASE_PROJECT_ID: "firebase-test-project",
 }));
 
 let nextConnection = 1n;
 function signedIn(subject: string, claims: Record<string, unknown> = {}) {
   return TestAuth.fromJwtPayload(
-    JSON.stringify({ iss: ISSUER, sub: subject, aud: CLIENT_ID, ...claims }),
+    JSON.stringify({ iss: ISSUER, sub: subject, aud: PROJECT_ID, ...claims }),
     new ConnectionId(nextConnection++),
   );
 }
@@ -37,7 +36,7 @@ function connect(test: Harness, auth: TestAuth): Identity {
 const KEY = "uploads/123e4567-e89b-42d3-a456-426614174000.png";
 
 describe("auth gate", () => {
-  it("accepts SpacetimeAuth tokens for the configured client and stores a public profile", () => {
+  it("accepts Firebase Auth tokens for the configured project and stores a public profile", () => {
     const test = newHarness();
     const alice = connect(
       test,
@@ -57,7 +56,7 @@ describe("auth gate", () => {
   it("rejects tokens from another issuer", () => {
     const test = newHarness();
     const auth = TestAuth.fromJwtPayload(
-      JSON.stringify({ iss: "https://evil.example", sub: "mallory", aud: CLIENT_ID }),
+      JSON.stringify({ iss: "https://evil.example", sub: "mallory", aud: PROJECT_ID }),
       new ConnectionId(nextConnection++),
     );
     expect(() => test.withReducerTx(auth, (ctx) => moduleExports.onConnect(ctx, {}))).toThrow(
@@ -65,24 +64,24 @@ describe("auth gate", () => {
     );
   });
 
-  it("rejects tokens issued for a different client", () => {
+  it("rejects tokens issued for a different project", () => {
     const test = newHarness();
-    const auth = signedIn("mallory", { aud: "client_other" });
+    const auth = signedIn("mallory", { aud: "other-project" });
     expect(() => test.withReducerTx(auth, (ctx) => moduleExports.onConnect(ctx, {}))).toThrow(
-      "different client",
+      "different project",
     );
   });
 
-  it("accepts a token when one of several audiences exactly matches the configured client", () => {
+  it("accepts a token when one of several audiences matches the configured project", () => {
     const test = newHarness();
-    const alice = connect(test, signedIn("alice", { aud: ["client_other", CLIENT_ID] }));
+    const alice = connect(test, signedIn("alice", { aud: ["other-project", PROJECT_ID] }));
     expect(test.db.user.identity.find(alice)).toMatchObject({ online: true });
   });
 
-  it("rejects even a matching token when the caller passes an empty allowlist", () => {
+  it("rejects even a matching token when the project ID is blank", () => {
     const test = newHarness();
     expect(() =>
-      test.withReducerTx(signedIn("alice"), (ctx) => requireSpacetimeAuth(ctx.senderAuth.jwt, [])),
+      test.withReducerTx(signedIn("alice"), (ctx) => requireFirebaseAuth(ctx.senderAuth.jwt, "")),
     ).toThrow("Server misconfigured");
   });
 });

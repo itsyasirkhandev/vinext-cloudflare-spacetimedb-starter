@@ -15,8 +15,7 @@ vi.mock("jose", async (importOriginal) => {
 });
 vi.mock("@/lib/config", () => ({
   publicConfig: {
-    spacetimeAuthAuthority: "https://auth.example/oidc",
-    spacetimeAuthClientId: "client-id",
+    firebaseProjectId: "firebase-test-project",
   },
 }));
 
@@ -40,14 +39,14 @@ async function check(payload: JWTPayload) {
   );
 }
 
-describe("signed ID token verification", () => {
+describe("signed Firebase ID token verification", () => {
   const claims = () => ({
-    iss: "https://auth.example/oidc",
-    aud: "client-id",
+    iss: "https://securetoken.google.com/firebase-test-project",
+    aud: "firebase-test-project",
     sub: "alice",
     exp: Math.floor(Date.now() / 1000) + 300,
   });
-  it("accepts a correctly signed, unexpired token", async () =>
+  it("accepts a correctly signed, unexpired Firebase ID token", async () =>
     expect(await check(claims())).toBe("valid"));
   it("rejects missing or expired expiry, missing or blank subject, and wrong issuer or audience", async () => {
     const { exp: _exp, ...noExpiry } = claims();

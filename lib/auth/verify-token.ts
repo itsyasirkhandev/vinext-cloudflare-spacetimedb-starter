@@ -6,8 +6,15 @@ class MissingToken extends Data.TaggedError("MissingToken")<{}> {}
 class AuthNotConfigured extends Data.TaggedError("AuthNotConfigured")<{}> {}
 class InvalidToken extends Data.TaggedError("InvalidToken")<{ readonly cause: unknown }> {}
 
+const FIREBASE_JWKS_URL =
+  "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
+
 // Cached per Worker isolate; jose refreshes keys when it sees an unknown `kid`.
-const jwks = createRemoteJWKSet(new URL(`${publicConfig.spacetimeAuthAuthority}/jwks`));
+const jwks = createRemoteJWKSet(new URL(FIREBASE_JWKS_URL));
+
+function firebaseIssuer(projectId: string): string {
+  return `https://securetoken.google.com/${projectId}`;
+}
 
 function readBearerToken(request: Request): string {
   const header = request.headers.get("authorization") ?? "";
@@ -15,13 +22,13 @@ function readBearerToken(request: Request): string {
 }
 
 /**
- * Verifies a SpacetimeAuth ID token from `Authorization: Bearer <token>`:
- * signature (via JWKS), expiry, issuer, and audience (this app's client ID).
+ * Verifies a Firebase Auth ID token from `Authorization: Bearer <token>`:
+ * signature (via Google's JWKS), expiry, issuer, and audience (this app's Firebase project ID).
  */
 export const verifyRequest = (request: Request) =>
   Effect.gen(function* () {
-    const clientId = publicConfig.spacetimeAuthClientId;
-    if (!clientId) return yield* new AuthNotConfigured();
+    const projectId = publicConfig.firebaseProjectId;
+    if (!projectId) return yield* new AuthNotConfigured();
 
     const token = readBearerToken(request);
     if (!token) return yield* new MissingToken();
@@ -29,8 +36,8 @@ export const verifyRequest = (request: Request) =>
     const { payload } = yield* Effect.tryPromise({
       try: async () => {
         const result = await jwtVerify(token, jwks, {
-          issuer: publicConfig.spacetimeAuthAuthority,
-          audience: clientId,
+          issuer: firebaseIssuer(projectId),
+          audience: projectId,
           algorithms: ["RS256"],
           requiredClaims: ["exp", "sub"],
         });

@@ -1,28 +1,147 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
-import type { User } from "oidc-client-ts";
-import { AuthProvider, useAuth } from "react-oidc-context";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import {
+  onIdTokenChanged,
+  signInWithPopup,
+  signOut as firebaseSignOut,
+  type User,
+} from "firebase/auth";
 import { SpacetimeDBProvider } from "spacetimedb/react";
+import { createGoogleProvider, getFirebaseAuth } from "@/lib/auth/firebase";
 import { tokenForReconnect } from "@/lib/auth/refresh-token";
 import { publicConfig } from "@/lib/config";
 import { DbConnection, type ErrorContext } from "@/lib/module_bindings";
 
-export function onSigninCallback(user: User | void) {
-  // Redirect callbacks return a user; silent iframe callbacks do not.
-  if (user) window.location.replace("/");
+export interface FirebaseAuthState {
+  readonly user: User | null;
+  readonly idToken: string | null;
+  readonly isLoading: boolean;
+  readonly isSigningOut: boolean;
+  readonly error: Error | null;
+  readonly signInWithGoogle: () => Promise<void>;
+  readonly signOut: () => Promise<void>;
+  readonly clearError: () => void;
 }
 
-/** Opens the SpacetimeDB connection only after SpacetimeAuth returns an ID token. */
+const FirebaseAuthContext = createContext<FirebaseAuthState | null>(null);
+
+export function useFirebaseAuth(): FirebaseAuthState {
+  const ctx = useContext(FirebaseAuthContext);
+  if (!ctx) throw new Error("useFirebaseAuth must be used within AppProviders");
+  return ctx;
+}
+
+function toError(cause: unknown): Error {
+  return cause instanceof Error ? cause : new Error(String(cause));
+}
+
+function FirebaseAuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [idToken, setIdToken] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    let version = 0;
+    const auth = getFirebaseAuth();
+
+    const unsubscribe = onIdTokenChanged(auth, (nextUser) => {
+      const currentVersion = ++version;
+      if (!nextUser) {
+        setUser(null);
+        setIdToken(null);
+        setIsLoading(false);
+        return;
+      }
+
+      void nextUser
+        .getIdToken()
+        .then((token) => {
+          if (cancelled || currentVersion !== version) return;
+          setUser(nextUser);
+          setIdToken(token);
+          setError(null);
+          setIsLoading(false);
+        })
+        .catch((cause: unknown) => {
+          if (cancelled || currentVersion !== version) return;
+          setUser(nextUser);
+          setIdToken(null);
+          setError(toError(cause));
+          setIsLoading(false);
+        });
+    });
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, []);
+
+  const signInWithGoogle = useCallback(async () => {
+    setError(null);
+    try {
+      await signInWithPopup(getFirebaseAuth(), createGoogleProvider());
+    } catch (cause) {
+      setError(toError(cause));
+    }
+  }, []);
+
+  const signOut = useCallback(async () => {
+    setError(null);
+    setIsSigningOut(true);
+    try {
+      await firebaseSignOut(getFirebaseAuth());
+    } catch (cause) {
+      setError(toError(cause));
+    } finally {
+      setIsSigningOut(false);
+    }
+  }, []);
+
+  const clearError = useCallback(() => {
+    setError(null);
+  }, []);
+
+  const value = useMemo<FirebaseAuthState>(
+    () => ({
+      user,
+      idToken,
+      isLoading,
+      isSigningOut,
+      error,
+      signInWithGoogle,
+      signOut,
+      clearError,
+    }),
+    [user, idToken, isLoading, isSigningOut, error, signInWithGoogle, signOut, clearError],
+  );
+
+  return <FirebaseAuthContext value={value}>{children}</FirebaseAuthContext>;
+}
+
+/** Opens the SpacetimeDB connection only after Firebase Auth returns an ID token. */
 function SpacetimeConnection({ children }: { children: ReactNode }) {
-  const auth = useAuth();
-  const idToken = auth.isAuthenticated ? auth.user?.id_token : undefined;
-  const subject = auth.isAuthenticated ? auth.user?.profile.sub : undefined;
-  const authRef = useRef(auth);
+  const { user, idToken } = useFirebaseAuth();
+  const subject = user?.uid;
+  const userRef = useRef(user);
   const connectionRef = useRef<{ subject: string; connection: DbConnection } | null>(null);
   useEffect(() => {
-    authRef.current = auth;
-  }, [auth]);
+    userRef.current = user;
+  }, [user]);
 
   const connectionBuilder = useMemo(
     () =>
@@ -34,11 +153,10 @@ function SpacetimeConnection({ children }: { children: ReactNode }) {
             .withTokenProvider(() =>
               tokenForReconnect(
                 subject,
-                authRef.current.user,
+                userRef.current,
                 connectionRef.current?.subject === subject
                   ? connectionRef.current.connection.token
                   : undefined,
-                () => authRef.current.signinSilent(),
               ),
             )
             .onConnect((connection) => {
@@ -66,30 +184,14 @@ const subscribeToHydration = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
-/** Keep the fallback on the server and during hydration; OIDC reads browser storage. */
+/** Keep the fallback on the server and during hydration; Firebase Auth reads browser storage. */
 export function AppProviders({ children, fallback }: { children: ReactNode; fallback: ReactNode }) {
   const mounted = useSyncExternalStore(subscribeToHydration, getClientSnapshot, getServerSnapshot);
 
-  const oidc = useMemo(
-    () =>
-      mounted
-        ? {
-            authority: publicConfig.spacetimeAuthAuthority,
-            client_id: publicConfig.spacetimeAuthClientId,
-            redirect_uri: `${window.location.origin}/callback`,
-            post_logout_redirect_uri: window.location.origin,
-            scope: "openid profile email",
-            response_type: "code",
-            automaticSilentRenew: true,
-          }
-        : null,
-    [mounted],
-  );
-
-  if (!oidc) return <>{fallback}</>;
+  if (!mounted) return <>{fallback}</>;
   return (
-    <AuthProvider {...oidc} onSigninCallback={onSigninCallback}>
+    <FirebaseAuthProvider>
       <SpacetimeConnection>{children}</SpacetimeConnection>
-    </AuthProvider>
+    </FirebaseAuthProvider>
   );
 }

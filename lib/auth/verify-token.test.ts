@@ -4,8 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 const mocks = vi.hoisted(() => ({
   verify: vi.fn(),
   config: {
-    spacetimeAuthAuthority: "https://auth.example/oidc",
-    spacetimeAuthClientId: "client-id",
+    firebaseProjectId: "firebase-test-project",
   },
 }));
 vi.mock("jose", () => ({ createRemoteJWKSet: () => "mock-jwks", jwtVerify: mocks.verify }));
@@ -22,24 +21,24 @@ const check = (header?: string) =>
 
 describe("verifyRequest", () => {
   beforeEach(() => {
-    mocks.config.spacetimeAuthClientId = "client-id";
+    mocks.config.firebaseProjectId = "firebase-test-project";
     mocks.verify.mockReset();
   });
-  it("fails closed when the client is not configured or the bearer token is missing", async () => {
-    mocks.config.spacetimeAuthClientId = "";
+  it("fails closed when the Firebase project is not configured or the bearer token is missing", async () => {
+    mocks.config.firebaseProjectId = "";
     expect(await check("Bearer token")).toBe("AuthNotConfigured");
-    mocks.config.spacetimeAuthClientId = "client-id";
+    mocks.config.firebaseProjectId = "firebase-test-project";
     expect(await check()).toBe("MissingToken");
     expect(await check("Basic token")).toBe("MissingToken");
     expect(await check("Bearer   ")).toBe("MissingToken");
     expect(mocks.verify).not.toHaveBeenCalled();
   });
-  it("verifies issuer, audience, and algorithm, returning verified claims", async () => {
+  it("verifies Firebase issuer, audience, and algorithm, returning verified claims", async () => {
     mocks.verify.mockResolvedValue({ payload: { sub: "user-1" } });
     expect(await check("Bearer  signed-token  ")).toBe("user-1");
     expect(mocks.verify).toHaveBeenCalledWith("signed-token", "mock-jwks", {
-      issuer: "https://auth.example/oidc",
-      audience: "client-id",
+      issuer: "https://securetoken.google.com/firebase-test-project",
+      audience: "firebase-test-project",
       algorithms: ["RS256"],
       requiredClaims: ["exp", "sub"],
     });

@@ -63,7 +63,7 @@ function readUploadFile(request: Request) {
   });
 }
 
-/** Authenticated upload: verify the SpacetimeAuth token, validate, then write to R2. */
+/** Authenticated upload: verify the Firebase Auth token, validate, then write to R2. */
 export const handleUpload = (request: Request) =>
   Effect.gen(function* () {
     const claims = yield* verifyRequest(request);
@@ -98,7 +98,7 @@ export const handleUpload = (request: Request) =>
       MissingToken: () => Effect.succeed(json({ error: "Sign in to upload files" }, 401)),
       InvalidToken: () => Effect.succeed(json({ error: "Invalid or expired token" }, 401)),
       AuthNotConfigured: () =>
-        Effect.succeed(json({ error: "NEXT_PUBLIC_SPACETIMEAUTH_CLIENT_ID is not set" }, 503)),
+        Effect.succeed(json({ error: "NEXT_PUBLIC_FIREBASE_PROJECT_ID is not set" }, 503)),
       BadRequest: (error) => Effect.succeed(json({ error: error.message }, 400)),
       PayloadTooLarge: () =>
         Effect.succeed(json({ error: `Files must be at most ${MAX_UPLOAD_BYTES} bytes` }, 413)),
