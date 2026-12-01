@@ -1,5 +1,5 @@
 import { SenderError } from "spacetimedb/server";
-import { SPACETIMEAUTH_CLIENT_IDS, SPACETIMEAUTH_ISSUER } from "./auth-config";
+import { FIREBASE_PROJECT_ID } from "./auth-config";
 
 type JsonClaims = Readonly<Record<string, unknown>>;
 
@@ -16,28 +16,32 @@ export interface Profile {
   readonly avatarUrl: string | undefined;
 }
 
+function firebaseIssuer(projectId: string): string {
+  return `https://securetoken.google.com/${projectId}`;
+}
+
 /**
- * Throws unless the caller presented a SpacetimeAuth token issued for one of
- * this app's clients. SpacetimeDB has already verified the signature and expiry.
+ * Throws unless the caller presented a Firebase Auth ID token issued for this
+ * app's Firebase project. SpacetimeDB has already verified the signature and expiry.
  */
-export function requireSpacetimeAuth(
+export function requireFirebaseAuth(
   jwt: VerifiedJwt | null | undefined,
-  allowedClientIds: readonly string[] = SPACETIMEAUTH_CLIENT_IDS,
+  projectId: string = FIREBASE_PROJECT_ID,
 ): VerifiedJwt {
   if (jwt == null) {
-    throw new SenderError("Unauthorized: sign in with SpacetimeAuth to connect");
+    throw new SenderError("Unauthorized: sign in with Firebase Auth to connect");
   }
-  if (allowedClientIds.length === 0) {
+  const expectedProjectId = projectId.trim();
+  if (expectedProjectId.length === 0) {
     throw new SenderError(
-      "Server misconfigured: set SPACETIMEAUTH_CLIENT_IDS in spacetimedb/src/auth-config.ts",
+      "Server misconfigured: set FIREBASE_PROJECT_ID in spacetimedb/src/auth-config.ts",
     );
   }
-  if (jwt.issuer !== SPACETIMEAUTH_ISSUER) {
+  if (jwt.issuer !== firebaseIssuer(expectedProjectId)) {
     throw new SenderError("Unauthorized: unexpected token issuer");
   }
-  const allowedAudiences = new Set(allowedClientIds);
-  if (!jwt.audience.some((aud) => allowedAudiences.has(aud))) {
-    throw new SenderError("Unauthorized: token was issued for a different client");
+  if (!jwt.audience.includes(expectedProjectId)) {
+    throw new SenderError("Unauthorized: token was issued for a different project");
   }
   return jwt;
 }
@@ -47,7 +51,7 @@ function stringClaim(claims: JsonClaims, key: string): string | undefined {
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined;
 }
 
-/** Public profile derived from OIDC claims. The email address is never stored publicly. */
+/** Public profile derived from Firebase ID token claims. Email is never stored publicly. */
 export function profileFromClaims(jwt: VerifiedJwt): Profile {
   const claims = jwt.fullPayload;
   const name =

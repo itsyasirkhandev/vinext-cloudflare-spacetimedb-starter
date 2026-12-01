@@ -1,8 +1,8 @@
 "use client";
 
+import type { User } from "firebase/auth";
 import { LogIn, LogOut } from "lucide-react";
-import { useAuth } from "react-oidc-context";
-import { AppProviders } from "@/components/app-providers";
+import { AppProviders, useFirebaseAuth } from "@/components/app-providers";
 import { Guestbook } from "@/components/guestbook";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,9 +22,10 @@ function StatusCard({ title, children }: { title: string; children: React.ReactN
 function SetupRequired() {
   return (
     <StatusCard title="Finish setup to enable sign-in">
-      Set <code>NEXT_PUBLIC_SPACETIMEAUTH_CLIENT_ID</code> in <code>.env.local</code> and add the
-      same client ID to <code>spacetimedb/src/auth-config.ts</code>. See the README for the
-      SpacetimeAuth and Google provider steps.
+      Set <code>NEXT_PUBLIC_FIREBASE_API_KEY</code>, <code>NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN</code>,
+      and <code>NEXT_PUBLIC_FIREBASE_PROJECT_ID</code> in <code>.env.local</code> and set{" "}
+      <code>FIREBASE_PROJECT_ID</code> in <code>spacetimedb/src/auth-config.ts</code>. See the
+      README for the Firebase Auth and Google provider steps.
     </StatusCard>
   );
 }
@@ -36,13 +37,13 @@ function SignInCard({ onSignIn }: { onSignIn: () => void }) {
         <CardTitle>Sign in to join the realtime guestbook</CardTitle>
         <CardDescription>
           This guestbook is public: messages, profiles, and attachments can be read by anyone. Sign
-          in to post. SpacetimeAuth hosts the login page.
+          in with Google via Firebase Auth to post.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Button onClick={onSignIn}>
           <LogIn aria-hidden="true" />
-          Continue with SpacetimeAuth
+          Continue with Google
         </Button>
       </CardContent>
     </Card>
@@ -51,12 +52,14 @@ function SignInCard({ onSignIn }: { onSignIn: () => void }) {
 
 function SignedInSession({
   user,
+  idToken,
   onSignOut,
-  renewing,
+  signingOut,
 }: {
-  user: NonNullable<ReturnType<typeof useAuth>["user"]>;
+  user: User;
+  idToken: string;
   onSignOut: () => void;
-  renewing: boolean;
+  signingOut: boolean;
 }) {
   return (
     <div className="flex flex-col gap-4">
@@ -64,34 +67,26 @@ function SignedInSession({
         <p className="text-sm text-muted-foreground">
           Signed in as{" "}
           <span className="font-medium text-foreground">
-            {user.profile.name ?? user.profile.email}
+            {user.displayName ?? user.email ?? "Signed-in user"}
           </span>
         </p>
-        <Button variant="outline" size="sm" onClick={onSignOut} disabled={renewing}>
+        <Button variant="outline" size="sm" onClick={onSignOut} disabled={signingOut}>
           <LogOut aria-hidden="true" />
           Sign out
         </Button>
       </div>
-      {renewing ? (
-        <p className="text-sm">Sign out is available after session renewal finishes.</p>
-      ) : null}
-      <Guestbook idToken={user.id_token ?? ""} />
+      <Guestbook idToken={idToken} />
     </div>
   );
 }
 
-function hasSession(auth: ReturnType<typeof useAuth>): auth is ReturnType<typeof useAuth> & {
-  user: NonNullable<ReturnType<typeof useAuth>["user"]>;
-} {
-  return auth.isAuthenticated && !!auth.user;
-}
-
 function SessionGate() {
-  const auth = useAuth();
+  const auth = useFirebaseAuth();
 
-  if (auth.isLoading && !(hasSession(auth) && auth.activeNavigator === "signinSilent"))
-    return <StatusCard title="Loading session…">Checking SpacetimeAuth.</StatusCard>;
-  if (auth.error && !hasSession(auth)) {
+  if (auth.isLoading || auth.isSigningOut) {
+    return <StatusCard title="Loading session…">Checking Firebase Auth.</StatusCard>;
+  }
+  if (auth.error && !auth.user) {
     return (
       <Card>
         <CardHeader>
@@ -99,16 +94,16 @@ function SessionGate() {
           <CardDescription>{auth.error.message}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button onClick={() => window.location.assign("/")}>Try again</Button>
+          <Button onClick={auth.clearError}>Try again</Button>
         </CardContent>
       </Card>
     );
   }
-  if (!hasSession(auth)) {
-    return <SignInCard onSignIn={() => void auth.signinRedirect()} />;
+  if (!auth.user) {
+    return <SignInCard onSignIn={() => void auth.signInWithGoogle()} />;
   }
 
-  if (!auth.user.id_token) {
+  if (!auth.idToken) {
     return (
       <StatusCard title="Sign-in incomplete">
         No ID token was returned. Please sign in again.
@@ -119,14 +114,14 @@ function SessionGate() {
     <>
       {auth.error ? (
         <p role="alert" className="text-sm text-destructive">
-          Session renewal failed: {auth.error.message}. If reconnecting fails, sign out and sign in
-          again.
+          Session error: {auth.error.message}. If reconnecting fails, sign out and sign in again.
         </p>
       ) : null}
       <SignedInSession
         user={auth.user}
-        onSignOut={() => void auth.signoutRedirect()}
-        renewing={auth.activeNavigator === "signinSilent"}
+        idToken={auth.idToken}
+        onSignOut={() => void auth.signOut()}
+        signingOut={auth.isSigningOut}
       />
     </>
   );

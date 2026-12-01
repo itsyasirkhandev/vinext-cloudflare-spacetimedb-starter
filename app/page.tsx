@@ -5,7 +5,7 @@ import { serializeJsonForHtml } from "@/lib/json-ld";
 const stack = [
   ["vinext", "Next.js App Router API on Vite, deployed to Cloudflare Workers"],
   ["SpacetimeDB", "Realtime database and TypeScript server module (reducers + tables)"],
-  ["SpacetimeAuth", "Managed OIDC sign-in; enable Google as an identity provider"],
+  ["Firebase Auth", "Google sign-in with Firebase ID tokens verified in Workers and SpacetimeDB"],
   ["Cloudflare R2", "Authenticated file uploads served from a Worker route"],
   ["Effect", "Typed errors and Schema validation in Worker routes and the browser"],
   ["shadcn/ui + Tailwind", "Accessible components styled with Tailwind CSS v4"],

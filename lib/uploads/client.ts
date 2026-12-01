@@ -12,7 +12,7 @@ class UploadRejected extends Data.TaggedError("UploadRejected")<{
 
 const reject = (message: string) => new UploadRejected({ message });
 
-/** Upload a file to `/api/uploads` (R2) with the user's SpacetimeAuth ID token. */
+/** Upload a file to `/api/uploads` (R2) with the user's Firebase Auth ID token. */
 export const uploadAttachment = (file: File, idToken: string) =>
   Effect.gen(function* () {
     if (!(file.type in ALLOWED_CONTENT_TYPES)) {

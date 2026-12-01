@@ -9,8 +9,10 @@ const PublicConfig = Schema.Struct({
   siteUrl: Schema.String,
   spacetimedbUri: Schema.String,
   spacetimedbDatabase: Schema.NonEmptyString,
-  spacetimeAuthAuthority: Schema.String,
-  spacetimeAuthClientId: Schema.String,
+  firebaseApiKey: Schema.String,
+  firebaseAuthDomain: Schema.String,
+  firebaseProjectId: Schema.String,
+  firebaseAppId: Schema.String,
 });
 
 export type PublicConfig = typeof PublicConfig.Type;
@@ -19,9 +21,13 @@ export const publicConfig: PublicConfig = Schema.decodeSync(PublicConfig)({
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:5173",
   spacetimedbUri: process.env.NEXT_PUBLIC_SPACETIMEDB_URI ?? "ws://localhost:3000",
   spacetimedbDatabase: process.env.NEXT_PUBLIC_SPACETIMEDB_DB_NAME ?? "vinext-starter",
-  spacetimeAuthAuthority:
-    process.env.NEXT_PUBLIC_SPACETIMEAUTH_AUTHORITY ?? "https://auth.spacetimedb.com/oidc",
-  spacetimeAuthClientId: process.env.NEXT_PUBLIC_SPACETIMEAUTH_CLIENT_ID ?? "",
+  firebaseApiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? "",
+  firebaseAuthDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ?? "",
+  firebaseProjectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "",
+  firebaseAppId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID ?? "",
 });
 
-export const isAuthConfigured = publicConfig.spacetimeAuthClientId.length > 0;
+export const isAuthConfigured =
+  publicConfig.firebaseApiKey.length > 0 &&
+  publicConfig.firebaseAuthDomain.length > 0 &&
+  publicConfig.firebaseProjectId.length > 0;

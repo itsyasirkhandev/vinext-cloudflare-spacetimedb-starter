@@ -1,12 +1,18 @@
 import { decodeJwt } from "jose";
-import type { User } from "oidc-client-ts";
+
+export interface AuthTokenUser {
+  readonly uid: string;
+  getIdToken(forceRefresh?: boolean): Promise<string>;
+}
 
 // Decode only for freshness, never for authorization; the server verifies signatures.
-function freshIdToken(user: User | null | undefined): boolean {
-  if (!user?.id_token) return false;
+function freshJwt(token: string | null | undefined, expectedSubject: string): boolean {
+  if (!token) return false;
   try {
-    const { exp } = decodeJwt(user.id_token);
-    return typeof exp === "number" && exp > Math.floor(Date.now() / 1000) + 60;
+    const { exp, sub } = decodeJwt(token);
+    return (
+      sub === expectedSubject && typeof exp === "number" && exp > Math.floor(Date.now() / 1000) + 60
+    );
   } catch {
     return false;
   }
@@ -15,20 +21,22 @@ function freshIdToken(user: User | null | undefined): boolean {
 /** The SDK only accepts a fresh ID token for the same identity. */
 export async function tokenForReconnect(
   expectedSubject: string,
-  user: User | null | undefined,
+  user: AuthTokenUser | null | undefined,
   connectionToken: string | undefined,
-  signinSilent: () => Promise<User | null | undefined>,
 ): Promise<string> {
-  // Reuse only a newer same-user token, never the one the SDK is replacing.
-  const current =
-    connectionToken &&
-    user?.id_token !== connectionToken &&
-    user?.profile.sub === expectedSubject &&
-    freshIdToken(user)
-      ? user
-      : await signinSilent();
-  if (!current?.id_token || !freshIdToken(current) || current.profile.sub !== expectedSubject) {
+  if (!user || user.uid !== expectedSubject) {
     throw new Error("Could not refresh the SpacetimeDB session for the same user");
   }
-  return current.id_token;
+  // Reuse only a newer same-user token, never the one the SDK is replacing.
+  if (connectionToken) {
+    const cached = await user.getIdToken(false);
+    if (cached !== connectionToken && freshJwt(cached, expectedSubject)) {
+      return cached;
+    }
+  }
+  const renewed = await user.getIdToken(true);
+  if (!freshJwt(renewed, expectedSubject)) {
+    throw new Error("Could not refresh the SpacetimeDB session for the same user");
+  }
+  return renewed;
 }

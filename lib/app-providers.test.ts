@@ -1,16 +1,17 @@
-import type { User } from "oidc-client-ts";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { onSigninCallback } from "@/components/app-providers";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vite-plus/test";
+import { AppProviders } from "@/components/app-providers";
 
-describe("sign-in callback", () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  it("navigates home after a redirect but leaves silent iframe callbacks alone", () => {
-    const replace = vi.fn();
-    vi.stubGlobal("window", { location: { replace } });
-    onSigninCallback(undefined);
-    expect(replace).not.toHaveBeenCalled();
-    onSigninCallback({} as User);
-    expect(replace).toHaveBeenCalledExactlyOnceWith("/");
+describe("AppProviders", () => {
+  it("renders the fallback during server rendering without touching browser Firebase Auth", () => {
+    const html = renderToStaticMarkup(
+      createElement(AppProviders, {
+        fallback: createElement("p", null, "Loading fallback"),
+        children: createElement("p", null, "Client content"),
+      }),
+    );
+    expect(html).toContain("Loading fallback");
+    expect(html).not.toContain("Client content");
   });
 });
