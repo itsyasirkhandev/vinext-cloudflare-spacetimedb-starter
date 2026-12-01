@@ -1,3 +1,4 @@
+import { recommended } from "@effect/tsgo/oxlint-presets";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import vinext from "vinext";
 
@@ -13,6 +14,7 @@ const generated = [
 export default defineConfig({
   fmt: { ignorePatterns: generated, printWidth: 100 },
   lint: {
+    extends: [recommended],
     ignorePatterns: generated,
     options: { typeAware: true, typeCheck: true },
   },
