@@ -1,5 +1,5 @@
 {
-  "name": "vinextspacetimestarter",
+  "name": "vinextspacetime",
   "compatibility_date": "2026-11-24",
   "compatibility_flags": ["nodejs_compat"],
   "main": "./worker/index.ts",
@@ -10,5 +10,17 @@
     "not_found_handling": "none",
     "run_worker_first": ["/*", "!/_next/static/*", "!/*/_next/static/*"],
   },
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "vinext-cloudflare-spacetimedb-starter-uvg663p7zkrw7ssst7brkgugm",
+    },
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "VINEXT_KV_CACHE",
+      "id": "2ff7be97ff4c4538b7c8618c501a4b78",
+    },
+  ],
   "previews": {},
 }

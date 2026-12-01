@@ -2,6 +2,10 @@ import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Alchemy from "alchemy";
 import * as Effect from "effect/Effect";
 
+const stageIndex = process.argv.indexOf("--stage");
+const stage = stageIndex !== -1 ? process.argv[stageIndex + 1] : undefined;
+const prodWorkerName = stage === "prod" ? "vinextspacetime" : undefined;
+
 /** R2 bucket for authenticated guestbook file uploads. */
 const Uploads = Cloudflare.R2.Bucket("Uploads");
 
@@ -11,6 +15,7 @@ const Uploads = Cloudflare.R2.Bucket("Uploads");
  * provisions and binds them automatically.
  */
 class Vinext extends Cloudflare.Website.Vinext<Vinext>()("Vinext", {
+  ...(prodWorkerName ? { name: prodWorkerName } : {}),
   memo: {
     lockfile: true,
     include: [
