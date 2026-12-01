@@ -184,14 +184,14 @@ function MessageListStatus({ loading, empty }: { loading: boolean; empty: boolea
   if (loading) {
     return (
       <li role="status" className="py-4 text-sm text-muted-foreground">
-        Loading guestbook messages...
+        Loading messages...
       </li>
     );
   }
   if (empty) {
     return (
       <li className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-        No messages yet. Post the first note above.
+        No messages yet. Be the first!
       </li>
     );
   }

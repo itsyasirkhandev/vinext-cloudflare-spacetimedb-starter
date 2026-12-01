@@ -98,8 +98,8 @@ function SessionGate() {
 
   if (auth.isLoading || auth.isSigningOut) {
     return (
-      <StatusCard title="Checking session..." role="status">
-        Verifying your Firebase Auth state.
+      <StatusCard title="Loading session..." role="status">
+        Checking Firebase Auth.
       </StatusCard>
     );
   }
