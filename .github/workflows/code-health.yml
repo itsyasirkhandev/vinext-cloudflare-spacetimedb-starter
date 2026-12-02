@@ -3,7 +3,13 @@ name: Code health
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
 
 permissions:
   contents: read
@@ -13,9 +19,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  fallow:
-    name: Fallow
+  code-health:
+    name: Code health (Fallow + React Doctor)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,29 +33,15 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Audit new findings on pull requests
+      - name: Audit new findings on pull requests (Fallow)
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
         run: pnpm exec fallow audit --base "origin/$BASE_REF" --worsened error
-      - name: Report full project health on main
+      - name: Report full project health on main (Fallow)
         if: github.event_name == 'push'
         shell: bash
         run: pnpm exec fallow --format github-summary | tee -a "$GITHUB_STEP_SUMMARY"
-
-  react-doctor:
-    name: React Doctor
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
       - name: Block new React findings on pull requests
         if: github.event_name == 'pull_request'
         env:

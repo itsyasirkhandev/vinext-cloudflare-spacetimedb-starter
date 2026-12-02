@@ -3,8 +3,16 @@ name: Deploy
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - '.github/**'
   pull_request:
-    types: [opened, reopened, synchronize, closed]
+    types: [labeled, synchronize, reopened, closed]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - '.github/**'
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -18,8 +26,13 @@ env:
 
 jobs:
   deploy:
-    if: github.event.action != 'closed'
+    if: >-
+      (github.event_name == 'push') ||
+      (github.event.action != 'closed' &&
+       github.event.pull_request.draft == false &&
+       contains(github.event.pull_request.labels.*.name, 'preview'))
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: write
@@ -52,12 +65,16 @@ jobs:
       - name: Comment PR Preview URL
         if: github.event_name == 'pull_request'
         uses: actions/github-script@v7
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          COMMIT_SHA: ${{ github.sha }}
+          DEPLOY_STAGE: ${{ env.STAGE }}
         with:
           script: |
             const marker = '<!-- alchemy-preview-comment -->';
-            const previewUrl = '${{ steps.deploy.outputs.url }}';
-            const shortSha = '${{ github.sha }}'.slice(0, 7);
-            const stage = '${{ env.STAGE }}';
+            const previewUrl = process.env.PREVIEW_URL || '';
+            const shortSha = (process.env.COMMIT_SHA || '').slice(0, 7);
+            const stage = process.env.DEPLOY_STAGE || '';
 
             const body = [
               marker,
@@ -92,11 +109,14 @@ jobs:
             }
 
   cleanup:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.action == 'closed' &&
+      contains(github.event.pull_request.labels.*.name, 'preview')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
