@@ -12,3 +12,6 @@ spacetimedb/dist/
 
 # Fallow analysis cache
 .fallow/
+
+# Vite+ generated Git hook dispatcher
+.vite-hooks/_
