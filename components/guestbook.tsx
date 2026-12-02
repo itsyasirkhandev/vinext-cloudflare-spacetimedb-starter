@@ -251,8 +251,8 @@ export function Guestbook({ idToken }: { idToken: string }) {
           >
             <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             <span>
-              Connection interrupted: {connectionError.message}. Reconnecting automatically; if
-              this persists, sign out and sign in again.
+              Connection interrupted: {connectionError.message}. Reconnecting automatically; if this
+              persists, sign out and sign in again.
             </span>
           </p>
         ) : null}
