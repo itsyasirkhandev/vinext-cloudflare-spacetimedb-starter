@@ -11,6 +11,7 @@ const generated = [
   "dist/**",
   ".vinext/**",
   "repos/**",
+  ".agents/**",
 ];
 
 export default defineConfig({
