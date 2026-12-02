@@ -10,6 +10,7 @@ const generated = [
   ".cloudflare/**",
   "dist/**",
   ".vinext/**",
+  "repos/**",
 ];
 
 export default defineConfig({
