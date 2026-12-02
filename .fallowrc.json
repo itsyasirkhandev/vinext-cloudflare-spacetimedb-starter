@@ -9,7 +9,7 @@
     "cloudflare.config.ts",
     "components/ui/**"
   ],
-  "ignorePatterns": ["lib/module_bindings/**"],
+  "ignorePatterns": ["lib/module_bindings/**", "repos/**"],
   "ignoreDependencies": ["next"],
   "ignoreBinaries": ["spacetime"],
   "rules": {
