@@ -13,7 +13,7 @@ const generated = [
 ];
 
 export default defineConfig({
-  fmt: { ignorePatterns: generated, printWidth: 100 },
+  fmt: { ignorePatterns: [...generated, ".github/workflows/**"], printWidth: 100 },
   staged: {
     "*": "vp check --fix",
   },
