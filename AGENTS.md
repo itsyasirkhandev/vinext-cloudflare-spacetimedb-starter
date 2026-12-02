@@ -16,24 +16,21 @@ This project uses Effect v4 (`effect` and `@effect/platform-node`).
 - Always read `@repos/effect/LLMS.md` before writing any Effect code.
 - Inspect `@repos/effect/` for examples of idiomatic usage, tests, module structure, and API design. Treat it as the source of truth for Effect patterns.
 
-#### Managing the Effect Subtree
+## Tooling & Commands (Vite+)
 
-Add the Effect repository locally if `@repos/effect` is not yet vendored:
+This repo uses **Vite+ (`vp`)** configured in `vite.config.ts` (formatting, type-aware `oxlint` + `@effect/tsgo` rules, `tsgo` typechecking, testing, and builds). Do not run `tsc`, `eslint`, `prettier`, or `vitest` directly.
 
-```sh
-git subtree add \
-  --prefix=repos/effect \
-  https://github.com/Effect-TS/effect.git \
-  main \
-  --squash
-```
+- `pnpm dev` — Full local dev via `alchemy dev` (Vite HMR + Cloudflare Worker/R2 bindings). Use `pnpm dev:vite` (`vp dev .`) for Vite-only dev.
+- `pnpm check` — Run `vp check` (format, lint, and typecheck in one pass); use `vp check --fix` to auto-fix.
+- `pnpm fmt` / `pnpm lint` — Run `vp fmt` or `vp lint` individually.
+- `pnpm test` — Run app/lib tests (`lib/**/*.test.ts`) via `vp test`.
+- `pnpm test:module` — Run SpacetimeDB module tests in `spacetimedb/`.
+- `pnpm run ci` — Full validation (`vp check && vp test && pnpm test:module && pnpm run build`).
+- `pnpm fallow` / `pnpm react:doctor` — Run dead-code and React health checks.
 
-Pull upstream updates into the vendored subtree:
+## SpacetimeDB
 
-```sh
-git subtree pull \
-  --prefix=repos/effect \
-  https://github.com/Effect-TS/effect.git \
-  main \
-  --squash
-```
+This project uses SpacetimeDB 2.x (`spacetimedb/src/` for the TypeScript module and `lib/module_bindings/` for generated client bindings).
+
+- Follow the installed official SpacetimeDB agent skills (see `https://spacetimedb.com/agent-setup.md`) and the project's installed SDK and generated bindings.
+- Never hand-edit `lib/module_bindings/`; regenerate it with `pnpm spacetime:generate` after module schema or reducer changes.
