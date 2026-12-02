@@ -14,6 +14,9 @@ const generated = [
 
 export default defineConfig({
   fmt: { ignorePatterns: generated, printWidth: 100 },
+  staged: {
+    "*": "vp check --fix",
+  },
   lint: {
     extends: [recommended],
     ignorePatterns: generated,

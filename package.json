@@ -38,7 +38,7 @@
     "plan": "alchemy plan",
     "deploy": "alchemy deploy",
     "destroy": "alchemy destroy",
-    "prepare": "effect-tsgo patch --no-typescript --oxlint --tsrs --skip-missing",
+    "prepare": "effect-tsgo patch --no-typescript --oxlint --tsrs --skip-missing && vp config --no-agent",
     "check": "vp check",
     "fmt": "vp fmt",
     "lint": "vp lint",
