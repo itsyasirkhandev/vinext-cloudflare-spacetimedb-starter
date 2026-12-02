@@ -32,5 +32,7 @@ This repo uses **Vite+ (`vp`)** configured in `vite.config.ts` (formatting, type
 
 This project uses SpacetimeDB 2.x (`spacetimedb/src/` for the TypeScript module and `lib/module_bindings/` for generated client bindings).
 
-- Follow the installed official SpacetimeDB agent skills (see `https://spacetimedb.com/agent-setup.md`) and the project's installed SDK and generated bindings.
+- Use the official SpacetimeDB agent skills in `.agents/skills/` (install or update with `pnpm spacetime:skills`, or globally via `https://spacetimedb.com/agent-setup.md`).
+- When the skills disagree with the project's installed SDK or generated bindings, follow the installed SDK and bindings.
+- Project-level MCP is configured in `.mcp.json` (`spacetime mcp`). Keep `call` and `sql` actions gated on user approval.
 - Never hand-edit `lib/module_bindings/`; regenerate it with `pnpm spacetime:generate` after module schema or reducer changes.
