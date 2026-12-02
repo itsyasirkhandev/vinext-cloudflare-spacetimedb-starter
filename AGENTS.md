@@ -36,3 +36,8 @@ This project uses SpacetimeDB 2.x (`spacetimedb/src/` for the TypeScript module 
 - When the skills disagree with the project's installed SDK or generated bindings, follow the installed SDK and bindings.
 - Project-level MCP is configured in `.mcp.json` (`spacetime mcp`). Keep `call` and `sql` actions gated on user approval.
 - Never hand-edit `lib/module_bindings/`; regenerate it with `pnpm spacetime:generate` after module schema or reducer changes.
+
+## Alchemy
+
+- Cloudflare infrastructure is defined in `alchemy.run.ts` (`Cloudflare.Website.Vinext`, `Cloudflare.R2.Bucket`) with typed Worker bindings inferred in `lib/env.ts` via `Cloudflare.InferEnv`.
+- Check `https://alchemy.run/llms.txt` before guessing Alchemy v2 APIs.
