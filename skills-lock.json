@@ -1,0 +1,45 @@
+{
+  "skills": {
+    "cli": {
+      "commit": "6832113200263b0f31fa9bccdb7cf71ac2ca66d5",
+      "computedHash": "e0f9a0948cbdca552ce950b58703e7a86a047ae316235a1e7b971ede3ea960b4",
+      "ref": "master",
+      "skillPath": "skills/cli/SKILL.md",
+      "source": "clockworklabs/SpacetimeDB",
+      "sourceType": "github"
+    },
+    "concepts": {
+      "commit": "6832113200263b0f31fa9bccdb7cf71ac2ca66d5",
+      "computedHash": "2722265f1a138dddb00b88a0273213c6f16e4855729a037cd344192f509117d3",
+      "ref": "master",
+      "skillPath": "skills/concepts/SKILL.md",
+      "source": "clockworklabs/SpacetimeDB",
+      "sourceType": "github"
+    },
+    "mcp": {
+      "commit": "6832113200263b0f31fa9bccdb7cf71ac2ca66d5",
+      "computedHash": "e6bd6e63440b3b76a6d6593a6a9bdf365584d4c85ff022175eb6fe5045e72a25",
+      "ref": "master",
+      "skillPath": "skills/mcp/SKILL.md",
+      "source": "clockworklabs/SpacetimeDB",
+      "sourceType": "github"
+    },
+    "typescript-client": {
+      "commit": "6832113200263b0f31fa9bccdb7cf71ac2ca66d5",
+      "computedHash": "0c18474b6ccb17e463c00418dd0305f93a4050fa93642cae4f8a4d34ea7b39ac",
+      "ref": "master",
+      "skillPath": "skills/typescript-client/SKILL.md",
+      "source": "clockworklabs/SpacetimeDB",
+      "sourceType": "github"
+    },
+    "typescript-server": {
+      "commit": "6832113200263b0f31fa9bccdb7cf71ac2ca66d5",
+      "computedHash": "04ed2f448c80b1407d15cb9149619dfd20d861984d42d950f026e4eddf8a0b00",
+      "ref": "master",
+      "skillPath": "skills/typescript-server/SKILL.md",
+      "source": "clockworklabs/SpacetimeDB",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
