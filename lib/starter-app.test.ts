@@ -15,6 +15,7 @@ vi.mock("@/components/app-providers", () => ({
   AppProviders: ({ children }: { children: React.ReactNode }) => children,
   useFirebaseAuth: () => ({
     isLoading: mocks.loading,
+    isSigningIn: false,
     isSigningOut: mocks.signingOut,
     error: mocks.error,
     user: mocks.session ? { uid: "alice", displayName: "Alice", email: "alice@example.com" } : null,
@@ -53,7 +54,7 @@ describe("authentication states", () => {
       mocks.loading = false;
       mocks.session = true;
       mocks.signingOut = true;
-      expect(renderToStaticMarkup(createElement(StarterApp))).toContain("Loading session");
+      expect(renderToStaticMarkup(createElement(StarterApp))).toContain("Signing out");
     } finally {
       mocks.session = false;
       mocks.loading = false;

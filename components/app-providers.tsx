@@ -27,6 +27,7 @@ export interface FirebaseAuthState {
   readonly user: User | null;
   readonly idToken: string | null;
   readonly isLoading: boolean;
+  readonly isSigningIn: boolean;
   readonly isSigningOut: boolean;
   readonly error: Error | null;
   readonly signInWithGoogle: () => Promise<void>;
@@ -50,6 +51,7 @@ function FirebaseAuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [idToken, setIdToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSigningIn, setIsSigningIn] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
@@ -93,10 +95,13 @@ function FirebaseAuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     setError(null);
+    setIsSigningIn(true);
     try {
       await signInWithPopup(getFirebaseAuth(), createGoogleProvider());
     } catch (cause) {
       setError(toError(cause));
+    } finally {
+      setIsSigningIn(false);
     }
   }, []);
 
@@ -121,13 +126,24 @@ function FirebaseAuthProvider({ children }: { children: ReactNode }) {
       user,
       idToken,
       isLoading,
+      isSigningIn,
       isSigningOut,
       error,
       signInWithGoogle,
       signOut,
       clearError,
     }),
-    [user, idToken, isLoading, isSigningOut, error, signInWithGoogle, signOut, clearError],
+    [
+      user,
+      idToken,
+      isLoading,
+      isSigningIn,
+      isSigningOut,
+      error,
+      signInWithGoogle,
+      signOut,
+      clearError,
+    ],
   );
 
   return <FirebaseAuthContext value={value}>{children}</FirebaseAuthContext>;
