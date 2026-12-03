@@ -59,9 +59,17 @@ export default function Home() {
           <span className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-foreground">
             <span
               aria-hidden="true"
-              className="inline-flex size-6 items-center justify-center rounded-md bg-primary font-mono text-xs font-bold text-primary-foreground"
+              className="inline-flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground"
             >
-              V
+              <svg viewBox="0 0 32 32" className="size-4" fill="none">
+                <path
+                  d="M8 10l8 13 8-13"
+                  stroke="currentColor"
+                  strokeWidth="3.25"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </span>
             <span>{site.name}</span>
           </span>
