@@ -41,3 +41,7 @@ This project uses SpacetimeDB 2.x (`spacetimedb/src/` for the TypeScript module 
 
 - Cloudflare infrastructure is defined in `alchemy.run.ts` (`Cloudflare.Website.Vinext`, `Cloudflare.R2.Bucket`) with typed Worker bindings inferred in `lib/env.ts` via `Cloudflare.InferEnv`.
 - Check `https://alchemy.run/llms.txt` before guessing Alchemy v2 APIs.
+
+## Template Setup
+
+- When initializing, customizing, or deploying this starter template (Firebase Auth, SpacetimeDB local or Maincloud, Alchemy, Cloudflare Workers, R2, or GitHub Actions CI/CD), read `@docs/SETUP.md` first.
