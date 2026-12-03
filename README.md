@@ -20,6 +20,8 @@ A TypeScript starter for a realtime guestbook using **vinext** (the Next.js API 
 
 ## Quick start
 
+> For a complete walkthrough of all environment variables, Firebase Auth, SpacetimeDB Maincloud, Alchemy, and GitHub Actions secrets/variables, see the [Setup Guide](docs/setup.md).
+
 ```sh
 pnpm install
 cp .env.example .env.local
