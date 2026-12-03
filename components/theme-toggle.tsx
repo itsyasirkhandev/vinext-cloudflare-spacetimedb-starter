@@ -54,15 +54,15 @@ export function ThemeToggle() {
       size="sm"
       onClick={toggleTheme}
       aria-pressed={isDark}
-      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className="min-h-11 gap-2 px-3 sm:min-h-9"
+      aria-label="Dark mode"
+      className="min-h-11 gap-2 px-3"
     >
       {isDark ? (
         <Sun aria-hidden="true" className="size-4" />
       ) : (
         <Moon aria-hidden="true" className="size-4" />
       )}
-      <span>{isDark ? "Light" : "Dark"}</span>
+      <span className="hidden sm:inline">Dark mode</span>
     </Button>
   );
 }

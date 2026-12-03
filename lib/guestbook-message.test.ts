@@ -30,8 +30,8 @@ describe("guestbook message rendering", () => {
   it("renders text safely and exposes the delete action only to the author", () => {
     const own = renderMessage(messageWith(), true);
     expect(own).toContain("Hello &lt;world&gt;");
-    expect(own).toContain('aria-label="Delete message"');
-    expect(renderMessage(messageWith())).not.toContain('aria-label="Delete message"');
+    expect(own).toContain('aria-label="Delete message by Unknown: Hello &lt;world&gt;"');
+    expect(renderMessage(messageWith())).not.toContain('aria-label="Delete message');
     expect(renderMessage(messageWith(), true, true)).toContain("disabled");
   });
 

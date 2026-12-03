@@ -30,18 +30,29 @@ function StatusCard({
 function SetupRequired() {
   return (
     <StatusCard title="Configure Firebase Auth to run the demo">
-      Add <code className="font-mono text-xs text-foreground">NEXT_PUBLIC_FIREBASE_API_KEY</code>,{" "}
-      <code className="font-mono text-xs text-foreground">NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN</code>,
-      and <code className="font-mono text-xs text-foreground">NEXT_PUBLIC_FIREBASE_PROJECT_ID</code>{" "}
-      to <code className="font-mono text-xs text-foreground">.env.local</code>, then set{" "}
-      <code className="font-mono text-xs text-foreground">FIREBASE_PROJECT_ID</code> in{" "}
-      <code className="font-mono text-xs text-foreground">spacetimedb/src/auth-config.ts</code>. The
-      repository README covers the Google provider setup.
+      Add{" "}
+      <code className="font-mono text-xs break-all text-foreground">
+        NEXT_PUBLIC_FIREBASE_API_KEY
+      </code>
+      ,{" "}
+      <code className="font-mono text-xs break-all text-foreground">
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+      </code>
+      , and{" "}
+      <code className="font-mono text-xs break-all text-foreground">
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID
+      </code>{" "}
+      to <code className="font-mono text-xs break-all text-foreground">.env.local</code>, then set{" "}
+      <code className="font-mono text-xs break-all text-foreground">FIREBASE_PROJECT_ID</code> in{" "}
+      <code className="font-mono text-xs break-all text-foreground">
+        spacetimedb/src/auth-config.ts
+      </code>
+      . The repository README covers the Google provider setup.
     </StatusCard>
   );
 }
 
-function SignInCard({ onSignIn }: { onSignIn: () => void }) {
+function SignInCard({ onSignIn, signingIn }: { onSignIn: () => void; signingIn: boolean }) {
   return (
     <Card>
       <CardHeader>
@@ -52,9 +63,9 @@ function SignInCard({ onSignIn }: { onSignIn: () => void }) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Button type="button" onClick={onSignIn}>
+        <Button type="button" onClick={onSignIn} disabled={signingIn}>
           <LogIn aria-hidden="true" />
-          Continue with Google
+          {signingIn ? "Signing in..." : "Continue with Google"}
         </Button>
       </CardContent>
     </Card>
@@ -65,25 +76,23 @@ function SignedInSession({
   user,
   idToken,
   onSignOut,
-  signingOut,
 }: {
   user: User;
   idToken: string;
   onSignOut: () => void;
-  signingOut: boolean;
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-[0_1px_2px_rgb(20_20_19/0.05)] dark:shadow-none">
         <p className="min-w-0 text-sm text-muted-foreground">
           Signed in as{" "}
           <span className="font-medium break-words text-foreground">
             {user.displayName ?? user.email ?? "Signed-in user"}
           </span>
         </p>
-        <Button type="button" variant="outline" size="sm" onClick={onSignOut} disabled={signingOut}>
+        <Button type="button" variant="outline" size="sm" onClick={onSignOut}>
           <LogOut aria-hidden="true" />
-          {signingOut ? "Signing out..." : "Sign out"}
+          Sign out
         </Button>
       </div>
       <Guestbook idToken={idToken} />
@@ -94,40 +103,71 @@ function SignedInSession({
 function SessionGate() {
   const auth = useFirebaseAuth();
 
-  if (auth.isLoading || auth.isSigningOut) {
+  if (auth.isLoading) {
     return (
       <StatusCard title="Loading session..." role="status">
         Checking Firebase Auth.
       </StatusCard>
     );
   }
+  if (auth.isSigningOut) {
+    return (
+      <StatusCard title="Signing out..." role="status">
+        Closing your Firebase session.
+      </StatusCard>
+    );
+  }
   if (auth.error && !auth.user) {
     return (
-      <Card role="alert">
+      <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-destructive">
             <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
             Sign-in failed
           </CardTitle>
-          <CardDescription>{auth.error.message}</CardDescription>
+          <CardDescription role="alert">{auth.error.message}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button type="button" onClick={auth.clearError}>
-            Try again
+          <Button
+            type="button"
+            disabled={auth.isSigningIn}
+            onClick={() => void auth.signInWithGoogle()}
+          >
+            {auth.isSigningIn ? "Signing in..." : "Try again"}
           </Button>
         </CardContent>
       </Card>
     );
   }
   if (!auth.user) {
-    return <SignInCard onSignIn={() => void auth.signInWithGoogle()} />;
+    return (
+      <SignInCard onSignIn={() => void auth.signInWithGoogle()} signingIn={auth.isSigningIn} />
+    );
   }
 
   if (!auth.idToken) {
     return (
-      <StatusCard title="Sign-in incomplete" role="alert">
-        Firebase did not return an ID token. Sign in again to connect.
-      </StatusCard>
+      <Card>
+        <CardHeader>
+          <CardTitle>Sign-in incomplete</CardTitle>
+          <CardDescription role="alert">
+            {auth.error?.message ??
+              "Firebase did not return an ID token. Sign in again to connect."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-3">
+          <Button
+            type="button"
+            disabled={auth.isSigningIn}
+            onClick={() => void auth.signInWithGoogle()}
+          >
+            {auth.isSigningIn ? "Signing in..." : "Try again"}
+          </Button>
+          <Button type="button" variant="outline" onClick={() => void auth.signOut()}>
+            Sign out
+          </Button>
+        </CardContent>
+      </Card>
     );
   }
   return (
@@ -135,7 +175,7 @@ function SessionGate() {
       {auth.error ? (
         <p
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
         >
           <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span>
@@ -147,7 +187,6 @@ function SessionGate() {
         user={auth.user}
         idToken={auth.idToken}
         onSignOut={() => void auth.signOut()}
-        signingOut={auth.isSigningOut}
       />
     </>
   );

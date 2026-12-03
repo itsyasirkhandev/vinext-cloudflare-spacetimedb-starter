@@ -12,7 +12,7 @@ Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
 
 ## Rationale (R-31)
 
-- **Palette (`#faf9f6` / `#b84a07` light, `#111214` / `#f47b2b` dark):** Warm stone and burnt orange give technical documentation warmth while keeping all text/surface pairs at or above `4.96:1` WCAG AA contrast without AI-default purple or blue-cyan gradients.
+- **Palette (`#faf9f6` / `#b84a07` light, `#111214` / `#f47b2b` dark):** Warm stone and burnt orange give technical documentation warmth while keeping all resting, hover, and status text/surface pairs above `4.5:1` WCAG AA contrast (`>= 4.66:1`, darkening primary hover in light mode via `--primary-hover: #9e3e06`) without AI-default purple or blue-cyan gradients. Cards use `border-border` plus subtle light-mode elevation so surfaces separate cleanly from `#faf9f6`.
 - **Typography (`Bricolage Grotesque` + `Inter` + `IBM Plex Mono`):** `Bricolage Grotesque` gives headings distinct software-tool character; `Inter` keeps dense descriptions and form controls legible; `IBM Plex Mono` differentiates file paths, timestamps, and stack role labels.
 - **Layout (`Hero + Asymmetric Split + <dl> Ledger`):** Leads immediately with the interactive SpacetimeDB guestbook alongside a compact definition-list stack ledger and native `<details>` config notes instead of a 3-column feature-card grid.
 - **Icons (`lucide-react`):** Used strictly for functional UI controls (theme toggle, sign-in/out, file attachment, send, delete, error alerts), never as decorative feature-card icons.
