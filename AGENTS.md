@@ -42,6 +42,17 @@ This project uses SpacetimeDB 2.x (`spacetimedb/src/` for the TypeScript module 
 - Cloudflare infrastructure is defined in `alchemy.run.ts` (`Cloudflare.Website.Vinext`, `Cloudflare.R2.Bucket`) with typed Worker bindings inferred in `lib/env.ts` via `Cloudflare.InferEnv`.
 - Check `https://alchemy.run/llms.txt` before guessing Alchemy v2 APIs.
 
-## Template Setup
+## Read When Relevant
 
-- When initializing, customizing, or deploying this starter template (Firebase Auth, SpacetimeDB local or Maincloud, Alchemy, Cloudflare Workers, R2, or GitHub Actions CI/CD), read `@docs/SETUP.md` first.
+Load only the doc or section that matches the current task so the context window stays small:
+
+| When the task involves | Read |
+| --- | --- |
+| Full template onboarding (new project from scratch) | `@docs/SETUP.md` |
+| Replacing hardcoded template identifiers (`alchemy.run.ts`, `wrangler.jsonc`, `package.json`, `lib/site.ts`) | `@docs/SETUP.md` -> `Step 1: Install dependencies and replace template identifiers` |
+| Configuring Firebase Auth, Google sign-in, or `spacetimedb/src/auth-config.ts` | `@docs/SETUP.md` -> `Step 2: Configure Firebase Auth` |
+| Setting up SpacetimeDB locally or publishing to Maincloud | `@docs/SETUP.md` -> `Step 3: Set up the SpacetimeDB backend` |
+| Running local dev, `/api/health`, or local CI checks | `@docs/SETUP.md` -> `Step 4: Run and verify locally` |
+| Configuring Alchemy, R2, or deploying to Cloudflare Workers | `@docs/SETUP.md` -> `Step 5: Configure Alchemy and deploy to Cloudflare Workers` |
+| Setting up GitHub Actions secrets, variables, or CI/CD workflows | `@docs/SETUP.md` -> `Step 6: Configure GitHub Actions CI/CD` |
+| Debugging auth, R2 bindings, bindings sync, or domain errors | `@docs/SETUP.md` -> `Troubleshooting` |
