@@ -100,74 +100,73 @@ function SignedInSession({
   );
 }
 
-function SessionGate() {
-  const auth = useFirebaseAuth();
+function SignInFailedCard({
+  message,
+  signingIn,
+  onRetry,
+}: {
+  message: string;
+  signingIn: boolean;
+  onRetry: () => void;
+}) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-destructive">
+          <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
+          Sign-in failed
+        </CardTitle>
+        <CardDescription role="alert">{message}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button type="button" disabled={signingIn} onClick={onRetry}>
+          {signingIn ? "Signing in..." : "Try again"}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
 
-  if (auth.isLoading) {
-    return (
-      <StatusCard title="Loading session..." role="status">
-        Checking Firebase Auth.
-      </StatusCard>
-    );
-  }
-  if (auth.isSigningOut) {
-    return (
-      <StatusCard title="Signing out..." role="status">
-        Closing your Firebase session.
-      </StatusCard>
-    );
-  }
-  if (auth.error && !auth.user) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-destructive">
-            <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
-            Sign-in failed
-          </CardTitle>
-          <CardDescription role="alert">{auth.error.message}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button
-            type="button"
-            disabled={auth.isSigningIn}
-            onClick={() => void auth.signInWithGoogle()}
-          >
-            {auth.isSigningIn ? "Signing in..." : "Try again"}
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  }
-  if (!auth.user) {
-    return (
-      <SignInCard onSignIn={() => void auth.signInWithGoogle()} signingIn={auth.isSigningIn} />
-    );
-  }
+function SignInIncompleteCard({
+  message,
+  signingIn,
+  onRetry,
+  onSignOut,
+}: {
+  message: string;
+  signingIn: boolean;
+  onRetry: () => void;
+  onSignOut: () => void;
+}) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Sign-in incomplete</CardTitle>
+        <CardDescription role="alert">{message}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-wrap gap-3">
+        <Button type="button" disabled={signingIn} onClick={onRetry}>
+          {signingIn ? "Signing in..." : "Try again"}
+        </Button>
+        <Button type="button" variant="outline" onClick={onSignOut}>
+          Sign out
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
 
-  if (!auth.idToken) {
+function AuthenticatedSessionView({ auth }: { auth: ReturnType<typeof useFirebaseAuth> }) {
+  if (!auth.user || !auth.idToken) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Sign-in incomplete</CardTitle>
-          <CardDescription role="alert">
-            {auth.error?.message ??
-              "Firebase did not return an ID token. Sign in again to connect."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-3">
-          <Button
-            type="button"
-            disabled={auth.isSigningIn}
-            onClick={() => void auth.signInWithGoogle()}
-          >
-            {auth.isSigningIn ? "Signing in..." : "Try again"}
-          </Button>
-          <Button type="button" variant="outline" onClick={() => void auth.signOut()}>
-            Sign out
-          </Button>
-        </CardContent>
-      </Card>
+      <SignInIncompleteCard
+        message={
+          auth.error?.message ?? "Firebase did not return an ID token. Sign in again to connect."
+        }
+        signingIn={auth.isSigningIn}
+        onRetry={() => void auth.signInWithGoogle()}
+        onSignOut={() => void auth.signOut()}
+      />
     );
   }
   return (
@@ -190,6 +189,40 @@ function SessionGate() {
       />
     </>
   );
+}
+
+function SessionGate() {
+  const auth = useFirebaseAuth();
+
+  if (auth.isLoading) {
+    return (
+      <StatusCard title="Loading session..." role="status">
+        Checking Firebase Auth.
+      </StatusCard>
+    );
+  }
+  if (auth.isSigningOut) {
+    return (
+      <StatusCard title="Signing out..." role="status">
+        Closing your Firebase session.
+      </StatusCard>
+    );
+  }
+  if (auth.error && !auth.user) {
+    return (
+      <SignInFailedCard
+        message={auth.error.message}
+        signingIn={auth.isSigningIn}
+        onRetry={() => void auth.signInWithGoogle()}
+      />
+    );
+  }
+  if (!auth.user) {
+    return (
+      <SignInCard onSignIn={() => void auth.signInWithGoogle()} signingIn={auth.isSigningIn} />
+    );
+  }
+  return <AuthenticatedSessionView auth={auth} />;
 }
 
 export function StarterApp() {

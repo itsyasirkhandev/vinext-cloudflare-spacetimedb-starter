@@ -53,6 +53,129 @@ function validateSelectedFile(file: File | null): string | null {
   return null;
 }
 
+function MessageTextareaField({
+  text,
+  setText,
+  textInputRef,
+  countId,
+  onKeyDown,
+  disabled,
+  hasTextError,
+  errorId,
+}: {
+  text: string;
+  setText: (value: string) => void;
+  textInputRef: RefObject<HTMLTextAreaElement | null>;
+  countId: string;
+  onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
+  disabled: boolean;
+  hasTextError: boolean;
+  errorId: string;
+}) {
+  const describedBy = hasTextError ? `${countId} ${errorId}` : countId;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <label htmlFor="guestbook-text" className="text-sm font-medium text-foreground">
+          Message
+        </label>
+        <span
+          id={countId}
+          className={cn(
+            "font-mono text-xs tabular-nums",
+            text.length >= 450 ? "text-destructive" : "text-muted-foreground",
+          )}
+        >
+          {text.length}/500
+        </span>
+      </div>
+      <textarea
+        id="guestbook-text"
+        ref={textInputRef}
+        rows={3}
+        value={text}
+        maxLength={500}
+        placeholder="Write a note for the guestbook... (Cmd/Ctrl+Enter to post)"
+        aria-invalid={hasTextError}
+        aria-describedby={describedBy}
+        onChange={(event) => setText(event.target.value)}
+        onKeyDown={onKeyDown}
+        disabled={disabled}
+        className="min-h-20 w-full min-w-0 resize-y rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
+      />
+    </div>
+  );
+}
+
+function AttachmentField({
+  fileInputId,
+  fileHintId,
+  fileInputRef,
+  selectedFileName,
+  onFileChange,
+  onClearFile,
+  disabled,
+  hasFileError,
+  errorId,
+}: {
+  fileInputId: string;
+  fileHintId: string;
+  fileInputRef: RefObject<HTMLInputElement | null>;
+  selectedFileName: string | null;
+  onFileChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  onClearFile: () => void;
+  disabled: boolean;
+  hasFileError: boolean;
+  errorId: string;
+}) {
+  const describedBy = hasFileError ? `${fileHintId} ${errorId}` : fileHintId;
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <label
+          htmlFor={fileInputId}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground"
+        >
+          <Paperclip className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span>Attachment</span>
+        </label>
+        <span id={fileHintId} className="text-xs text-muted-foreground">
+          PNG, JPEG, WebP, GIF, PDF, 5 MB max
+        </span>
+      </div>
+      <div className="flex min-w-0 items-center gap-2">
+        <input
+          id={fileInputId}
+          ref={fileInputRef}
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
+          aria-invalid={hasFileError}
+          aria-describedby={describedBy}
+          onChange={onFileChange}
+          className="block w-full min-w-0 text-sm text-muted-foreground file:mr-3 file:min-h-11 file:rounded-md file:border file:border-border file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-foreground hover:file:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={disabled}
+        />
+        {selectedFileName ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label={`Remove selected attachment ${selectedFileName}`}
+            onClick={() => {
+              onClearFile();
+              fileInputRef.current?.focus();
+            }}
+            disabled={disabled}
+            className="shrink-0"
+          >
+            <X aria-hidden="true" />
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 function GuestbookFields({
   text,
   setText,
@@ -89,85 +212,31 @@ function GuestbookFields({
   errorId: string;
 }) {
   const disabled = inputDisabled(isActive, busy);
-  const textDescribedBy = hasTextError ? `${countId} ${errorId}` : countId;
-  const fileDescribedBy = hasFileError ? `${fileHintId} ${errorId}` : fileHintId;
   return (
     <>
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-baseline justify-between gap-2">
-          <label htmlFor="guestbook-text" className="text-sm font-medium text-foreground">
-            Message
-          </label>
-          <span
-            id={countId}
-            className={cn(
-              "font-mono text-xs tabular-nums",
-              text.length >= 450 ? "text-destructive" : "text-muted-foreground",
-            )}
-          >
-            {text.length}/500
-          </span>
-        </div>
-        <textarea
-          id="guestbook-text"
-          ref={textInputRef}
-          rows={3}
-          value={text}
-          maxLength={500}
-          placeholder="Write a note for the guestbook... (Cmd/Ctrl+Enter to post)"
-          aria-invalid={hasTextError}
-          aria-describedby={textDescribedBy}
-          onChange={(event) => setText(event.target.value)}
-          onKeyDown={onKeyDown}
-          disabled={disabled}
-          className="min-h-20 w-full min-w-0 resize-y rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground shadow-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
-        />
-      </div>
+      <MessageTextareaField
+        text={text}
+        setText={setText}
+        textInputRef={textInputRef}
+        countId={countId}
+        onKeyDown={onKeyDown}
+        disabled={disabled}
+        hasTextError={hasTextError}
+        errorId={errorId}
+      />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <label
-              htmlFor={fileInputId}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground"
-            >
-              <Paperclip className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span>Attachment</span>
-            </label>
-            <span id={fileHintId} className="text-xs text-muted-foreground">
-              PNG, JPEG, WebP, GIF, PDF, 5 MB max
-            </span>
-          </div>
-          <div className="flex min-w-0 items-center gap-2">
-            <input
-              id={fileInputId}
-              ref={fileInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
-              aria-invalid={hasFileError}
-              aria-describedby={fileDescribedBy}
-              onChange={onFileChange}
-              className="block w-full min-w-0 text-sm text-muted-foreground file:mr-3 file:min-h-11 file:rounded-md file:border file:border-border file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-foreground hover:file:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={disabled}
-            />
-            {selectedFileName ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                aria-label={`Remove selected attachment ${selectedFileName}`}
-                onClick={() => {
-                  onClearFile();
-                  fileInputRef.current?.focus();
-                }}
-                disabled={disabled}
-                className="shrink-0"
-              >
-                <X aria-hidden="true" />
-              </Button>
-            ) : null}
-          </div>
-        </div>
+        <AttachmentField
+          fileInputId={fileInputId}
+          fileHintId={fileHintId}
+          fileInputRef={fileInputRef}
+          selectedFileName={selectedFileName}
+          onFileChange={onFileChange}
+          onClearFile={onClearFile}
+          disabled={disabled}
+          hasFileError={hasFileError}
+          errorId={errorId}
+        />
         <Button type="submit" disabled={disabled} className="w-full shrink-0 sm:w-auto">
           <Send aria-hidden="true" />
           {busy ? "Sending..." : "Post message"}
@@ -320,6 +389,68 @@ function isOwnMessage(sender: Identity, identity: Identity | undefined) {
   return identity ? sender.isEqual(identity) : false;
 }
 
+function connectionStatus(isActive: boolean, hasError: boolean) {
+  if (isActive) {
+    return { label: "Live", variant: "default" as const, dotClass: "bg-primary-foreground" };
+  }
+  if (hasError) {
+    return { label: "Offline", variant: "destructive" as const, dotClass: "bg-destructive" };
+  }
+  return { label: "Connecting", variant: "secondary" as const, dotClass: "bg-muted-foreground" };
+}
+
+function feedAnnouncement(messagesReady: boolean, count: number) {
+  if (!messagesReady) return "Loading messages.";
+  if (count === 0) return "No messages yet.";
+  return `${count} ${count === 1 ? "message" : "messages"} in guestbook.`;
+}
+
+function GuestbookErrorAlert({ message }: { message: string }) {
+  return (
+    <p
+      role="alert"
+      className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+    >
+      <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <span>{message}</span>
+    </p>
+  );
+}
+
+function GuestbookHeader({
+  isActive,
+  hasError,
+  onlineCount,
+}: {
+  isActive: boolean;
+  hasError: boolean;
+  onlineCount: number;
+}) {
+  const status = connectionStatus(isActive, hasError);
+  return (
+    <CardHeader className="border-b border-border pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <CardTitle>Realtime feed</CardTitle>
+        <div className="flex items-center gap-2">
+          {isActive && onlineCount > 0 ? (
+            <span className="font-mono text-xs text-muted-foreground tabular-nums">
+              {onlineCount} online
+            </span>
+          ) : null}
+          <Badge variant={status.variant} role="status">
+            <span aria-hidden="true" className={cn("size-1.5 rounded-full", status.dotClass)} />
+            {status.label}
+          </Badge>
+        </div>
+      </div>
+      <CardDescription>
+        Public feed synced through SpacetimeDB. Deleting a message removes the entry from the table,
+        not its R2 file.
+      </CardDescription>
+    </CardHeader>
+  );
+}
+
 export function Guestbook({ idToken }: { idToken: string }) {
   const { isActive, identity, connectionError } = useSpacetimeDB();
   const [messages, messagesReady] = useTable(tables.message);
@@ -348,53 +479,19 @@ export function Guestbook({ idToken }: { idToken: string }) {
   );
   const nameOf = (hex: string) => users.find((user) => user.identity.toHexString() === hex);
   const onlineCount = users.filter((user) => user.online).length;
-  const statusLabel = isActive ? "Live" : connectionError ? "Offline" : "Connecting";
-  const statusVariant = isActive ? "default" : connectionError ? "destructive" : "secondary";
 
   return (
     <Card>
-      <CardHeader className="border-b border-border pb-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle>Realtime feed</CardTitle>
-          <div className="flex items-center gap-2">
-            {isActive && onlineCount > 0 ? (
-              <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                {onlineCount} online
-              </span>
-            ) : null}
-            <Badge variant={statusVariant} role="status">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "size-1.5 rounded-full",
-                  isActive
-                    ? "bg-primary-foreground"
-                    : connectionError
-                      ? "bg-destructive"
-                      : "bg-muted-foreground",
-                )}
-              />
-              {statusLabel}
-            </Badge>
-          </div>
-        </div>
-        <CardDescription>
-          Public feed synced through SpacetimeDB. Deleting a message removes the entry from the
-          table, not its R2 file.
-        </CardDescription>
-      </CardHeader>
+      <GuestbookHeader
+        isActive={isActive}
+        hasError={Boolean(connectionError)}
+        onlineCount={onlineCount}
+      />
       <CardContent className="flex flex-col gap-6">
         {connectionError ? (
-          <p
-            role="alert"
-            className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-          >
-            <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            <span>
-              Connection interrupted: {connectionError.message}. Reconnecting automatically; if this
-              persists, sign out and sign in again.
-            </span>
-          </p>
+          <GuestbookErrorAlert
+            message={`Connection interrupted: ${connectionError.message}. Reconnecting automatically; if this persists, sign out and sign in again.`}
+          />
         ) : null}
         <GuestbookForm
           idToken={idToken}
@@ -402,22 +499,11 @@ export function Guestbook({ idToken }: { idToken: string }) {
           sendMessage={sendMessage}
           textInputRef={textInputRef}
         />
-
         {deleteError ? (
-          <p
-            role="alert"
-            className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-          >
-            <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            <span>Could not delete message: {deleteError}</span>
-          </p>
+          <GuestbookErrorAlert message={`Could not delete message: ${deleteError}`} />
         ) : null}
         <p className="sr-only" aria-live="polite">
-          {!messagesReady
-            ? "Loading messages."
-            : sorted.length === 0
-              ? "No messages yet."
-              : `${sorted.length} ${sorted.length === 1 ? "message" : "messages"} in guestbook.`}
+          {feedAnnouncement(messagesReady, sorted.length)}
         </p>
         <ul className="flex flex-col divide-y divide-border">
           <MessageListStatus loading={!messagesReady} empty={sorted.length === 0} />
